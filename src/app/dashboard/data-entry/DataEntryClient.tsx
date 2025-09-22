@@ -45,6 +45,9 @@ const ExamCreator = () => {
     uploadedFile: null
   });
 
+  const [topics, setTopics] = useState<string[]>([]);
+  const [selectedTopic, setSelectedTopic] = useState<string>('');
+
   // Initialize with 4 default question cards - all expanded
   const [questions, setQuestions] = useState<Question[]>([
     {
@@ -107,6 +110,29 @@ const ExamCreator = () => {
 
   const subjects = ['Math', 'Science', 'English', 'History', 'Geography'];
   const grades = ['Grade 9', 'Grade 10', 'Grade 11', 'Grade 12'];
+
+  // Simulated topics fetch based on subject
+  React.useEffect(() => {
+    const controller = new AbortController();
+    const load = async () => {
+      try {
+        // Simulate API latency
+        await new Promise(r => setTimeout(r, 300));
+        const mockTopics: Record<string, string[]> = {
+          Math: ['Algebra', 'Geometry', 'Statistics', 'Graph'],
+          Science: ['Biology', 'Chemistry', 'Physics'],
+          English: ['Grammar', 'Comprehension', 'Writing'],
+          History: ['Ancient', 'Modern', 'World'],
+          Geography: ['Maps', 'Climate', 'Population']
+        };
+        const list = mockTopics[examData.subject] || [];
+        setTopics(list);
+        setSelectedTopic(list[0] || '');
+      } catch {}
+    };
+    load();
+    return () => controller.abort();
+  }, [examData.subject]);
 
   const questionTypes = [
     { id: 'MCQ', label: 'MCQ' },
@@ -506,23 +532,13 @@ const ExamCreator = () => {
 
   return (
     <div className="min-h-screen bg-gray-50" dir="ltr">
-      {/* Header */}
-<header className="bg-white shadow-sm border-b">
-  <div className="max-w-6xl mx-auto px-6 py-4">
-    <h1 className="text-xl font-bold text-gray-900 text-center  m-0 leading-none">
-      Add New Exam
-    </h1>
-  </div>
-</header>
-
-
       <main className="max-w-6xl mx-auto px-6 py-8">
         {/* Main Container */}
         <div className="w-full bg-white rounded-[40px] p-8 relative" style={{ maxWidth: '1200px', margin: '0 auto' }}>
 
           {/* Top Section */}
           <div className="flex flex-col items-center space-y-10 mb-12">
-            {/* Subject and Grade */}
+            {/* Subject, Topic, Grade */}
             <div className="flex space-x-8 w-full max-w-4xl">
               <div className="flex-1">
                 <label className="block text-xl font-medium mb-4" style={{ color: '#1A1A1A', fontFamily: 'Poppins' }}>
@@ -541,6 +557,33 @@ const ExamCreator = () => {
                   >
                     {subjects.map(subject => (
                       <option key={subject} value={subject}>{subject}</option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    className="absolute right-6 top-1/2 transform -translate-y-1/2 pointer-events-none"
+                    size={24}
+                    style={{ color: '#555555' }}
+                  />
+                </div>
+              </div>
+
+              <div className="flex-1">
+                <label className="block text-xl font-medium mb-4" style={{ color: '#1A1A1A', fontFamily: 'Poppins' }}>
+                  Topic
+                </label>
+                <div className="relative">
+                  <select
+                    value={selectedTopic}
+                    onChange={(e) => setSelectedTopic(e.target.value)}
+                    className="w-full h-16 px-6 border border-gray-300 rounded-[20px] appearance-none text-lg"
+                    style={{
+                      color: '#555555',
+                      fontFamily: 'Poppins',
+                      fontSize: '18px'
+                    }}
+                  >
+                    {topics.map(topic => (
+                      <option key={topic} value={topic}>{topic}</option>
                     ))}
                   </select>
                   <ChevronDown

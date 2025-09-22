@@ -5,33 +5,32 @@ import DataEntryClient from './DataEntryClient';
 
 // SEO Metadata (Server Component)
 export const metadata = {
-  title: 'إدارة البيانات - إضافة امتحان جديد',
-  description: 'إنشاء وإدارة الامتحانات الإلكترونية مع أنواع مختلفة من الأسئلة: الاختيار من متعدد، المقالية، البيانية، والتسجيل الصوتي',
+  title: 'Data Entry - Add New Exam',
+  description: 'Create and manage exams with MCQ, writing, graph and listening types.',
   keywords: [
-    'إضافة امتحان',
-    'إدارة الامتحانات',
-    'أسئلة إلكترونية',
-    'التعلم الإلكتروني',
-    'نظام إدارة التعلم',
-    'اختبارات إلكترونية'
+    'Add exam',
+    'Exam management',
+    'e-learning',
+    'LMS',
+    'online exams'
   ],
   openGraph: {
-    title: 'إدارة البيانات - منصة التعلم الإلكتروني',
-    description: 'إنشاء امتحانات تفاعلية مع أنواع مختلفة من الأسئلة',
+    title: 'Data Entry - ASTAR',
+    description: 'Create interactive exams with multiple question types',
     type: 'website',
-    locale: 'ar_EG',
+    locale: 'en_US',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'إدارة البيانات - منصة التعلم الإلكتروني',
-    description: 'إنشاء امتحانات تفاعلية مع أنواع مختلفة من الأسئلة',
+    title: 'Data Entry - ASTAR',
+    description: 'Create interactive exams with multiple question types',
   },
   robots: {
     index: true,
     follow: true,
   },
   alternates: {
-    canonical: '/data-entry',
+    canonical: '/dashboard/data-entry',
   },
 };
 
@@ -46,9 +45,9 @@ export default function DataEntryPage() {
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "WebApplication",
-            "name": "منصة إدارة الامتحانات الإلكترونية",
-            "description": "نظام شامل لإنشاء وإدارة الامتحانات الإلكترونية",
-            "url": process.env.NEXT_PUBLIC_SITE_URL + "/data-entry",
+            "name": "ASTAR Exams Management",
+            "description": "Create and manage online exams",
+            "url": (process.env.NEXT_PUBLIC_SITE_URL || '') + "/dashboard/data-entry",
             "applicationCategory": "EducationApplication",
             "operatingSystem": "Web Browser",
             "offers": {
@@ -57,12 +56,12 @@ export default function DataEntryPage() {
               "priceCurrency": "USD"
             },
             "featureList": [
-              "إنشاء أسئلة متعددة الخيارات",
-              "أسئلة مقالية",
-              "أسئلة بيانية تفاعلية",
-              "تسجيل صوتي للإجابات",
-              "إدارة الامتحانات",
-              "تتبع الأداء"
+              "MCQ questions",
+              "Writing questions",
+              "Graph questions",
+              "Audio recording",
+              "Exam management",
+              "Performance tracking"
             ]
           })
         }}
