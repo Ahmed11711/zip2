@@ -22,8 +22,7 @@ export default function Dashboard() {
 
   // Redirect to data-entry overview by default
   useEffect(() => {
-    // Auto-redirect to data-entry overview for now
-    router.push('/dashboard/data-entry/overview');
+    router.push('/dashboard/data-entry/exams');
   }, [router]);
   
   const dashboardCards: DashboardCard[] = [
@@ -170,3 +169,15 @@ export default function Dashboard() {
     </div>
   );
 }
+
+
+
+
+
+
+
+
+
+
+
+

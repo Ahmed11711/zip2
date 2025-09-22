@@ -532,6 +532,15 @@ const ExamCreator = () => {
 
   return (
     <div className="min-h-screen bg-gray-50" dir="ltr">
+      <div className="max-w-6xl mx-auto px-6 pt-6">
+        <button
+          onClick={() => window.history.back()}
+          className="text-sm text-gray-600 hover:text-gray-900"
+          aria-label="Go back"
+        >
+          ← Back
+        </button>
+      </div>
       <main className="max-w-6xl mx-auto px-6 py-8">
         {/* Main Container */}
         <div className="w-full bg-white rounded-[40px] p-8 relative" style={{ maxWidth: '1200px', margin: '0 auto' }}>
@@ -724,8 +733,19 @@ const ExamCreator = () => {
             <button
               onClick={handleUploadExam}
               disabled={loading}
-              className="px-8 py-4 text-white rounded-xl transition-colors flex items-center text-lg font-medium"
-              style={{ backgroundColor: '#5D1555' }}
+              className="transition-colors flex items-center justify-center"
+              style={{
+                background: '#5D1555',
+                borderRadius: '20px',
+                width: '1136px',
+                height: '64px',
+                padding: '10px 120px',
+                color: '#FFFFFF',
+                fontFamily: 'Poppins',
+                fontWeight: 500 as any,
+                fontSize: '20px',
+                lineHeight: '30px'
+              }}
             >
               {loading ? (
                 <>
