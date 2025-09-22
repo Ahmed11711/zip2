@@ -66,9 +66,7 @@ const ExamsPage = () => {
   // ==========================================
   // TODO: REPLACE WITH ACTUAL API CALL
   // ==========================================
-  // API endpoint: GET /api/exams
-  // Expected response: { success: true, data: Exam[] }
-
+ 
   const handleDeleteExam = (examId: string) => {
     if (window.confirm('هل أنت متأكد من حذف هذا الامتحان؟')) {
       try {

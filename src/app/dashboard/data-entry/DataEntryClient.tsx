@@ -31,7 +31,8 @@ interface Question {
   options: string[];
   correctAnswer: string;
   modelAnswer?: string;
-  audioFile?: File | null;
+  questionAudio?: Blob | null;
+  modelAnswerAudio?: Blob | null;
   imageFile?: File | null;
 }
 
@@ -52,7 +53,9 @@ const ExamCreator = () => {
       question: 'A factory produces 120 chairs in 6 days. If the factory increases its production by 20 chairs every day starting from the 7th day, how many chairs will the factory produce in 10 days?',
       options: ['', '', '', ''],
       correctAnswer: '',
-      modelAnswer: '225'
+      modelAnswer: '225',
+      questionAudio: null,
+      modelAnswerAudio: null
     },
     {
       id: 2,
@@ -60,7 +63,9 @@ const ExamCreator = () => {
       question: 'Explain in words how you would find the perimeter of a rectangle with length 8 cm and width 5 cm',
       options: [],
       correctAnswer: '',
-      modelAnswer: 'To find the perimeter of a rectangle, I add all the sides together. A rectangle has two lengths and two widths. So, I calculate 8 + 5 + 8 + 5 = 26. The perimeter is 26 cm'
+      modelAnswer: 'To find the perimeter of a rectangle, I add all the sides together. A rectangle has two lengths and two widths. So, I calculate 8 + 5 + 8 + 5 = 26. The perimeter is 26 cm',
+      questionAudio: null,
+      modelAnswerAudio: null
     },
     {
       id: 3,
@@ -68,7 +73,9 @@ const ExamCreator = () => {
       question: '',
       options: [],
       correctAnswer: '',
-      modelAnswer: ''
+      modelAnswer: '',
+      questionAudio: null,
+      modelAnswerAudio: null
     },
     {
       id: 4,
@@ -76,11 +83,27 @@ const ExamCreator = () => {
       question: 'Explain in words how you would find the perimeter of a rectangle with length 8 cm and width 5 cm',
       options: [],
       correctAnswer: '',
-      modelAnswer: ''
+      modelAnswer: '',
+      questionAudio: null,
+      modelAnswerAudio: null
     }
   ]);
   
   const [loading, setLoading] = useState(false);
+  const [recording, setRecording] = useState<{
+    questionId: number | null;
+    type: 'question' | 'modelAnswer' | null;
+    mediaRecorder: MediaRecorder | null;
+  }>({
+    questionId: null,
+    type: null,
+    mediaRecorder: null
+  });
+
+  // Track permission states
+  const [permissionStates, setPermissionStates] = useState<{
+    [key: string]: 'granted' | 'denied' | 'prompt' | 'unknown';
+  }>({});
 
   const subjects = ['Math', 'Science', 'English', 'History', 'Geography'];
   const grades = ['Grade 9', 'Grade 10', 'Grade 11', 'Grade 12'];
@@ -92,7 +115,7 @@ const ExamCreator = () => {
     { id: 'Graph', label: 'Graph' }
   ];
 
-  const handleExamDataChange = useCallback((field: keyof ExamData, value: string | number | File) => {
+  const handleExamDataChange = useCallback((field: keyof ExamData, value: string | number | File | null) => {
     setExamData(prev => ({ ...prev, [field]: value }));
   }, []);
 
@@ -103,7 +126,14 @@ const ExamCreator = () => {
             ...q, 
             [field]: value,
             ...(field === 'type' && value === 'MCQ' ? { options: ['', '', '', ''] } : {}),
-            ...(field === 'type' && value !== 'MCQ' ? { options: [] } : {})
+            ...(field === 'type' && value !== 'MCQ' ? { options: [] } : {}),
+            // Clear question and model answer text when switching to Listening
+            ...(field === 'type' && value === 'Listening' ? { 
+              question: '', 
+              modelAnswer: '',
+              questionAudio: null,
+              modelAnswerAudio: null
+            } : {})
           }
         : q
     ));
@@ -112,11 +142,13 @@ const ExamCreator = () => {
   const addNewQuestion = useCallback(() => {
     const newQuestion: Question = {
       id: Date.now(),
-      type: '',
+      type: 'MCQ', // Default to MCQ
       question: '',
       options: ['', '', '', ''],
       correctAnswer: '',
-      modelAnswer: ''
+      modelAnswer: '',
+      questionAudio: null,
+      modelAnswerAudio: null
     };
     setQuestions(prev => [...prev, newQuestion]);
   }, []);
@@ -126,6 +158,95 @@ const ExamCreator = () => {
       setQuestions(prev => prev.filter(q => q.id !== questionId));
     }
   }, [questions.length]);
+
+  // Voice Recording Functions with improved permission handling
+  const startRecording = useCallback(async (questionId: number, type: 'question' | 'modelAnswer') => {
+    const permissionKey = `${questionId}-${type}`;
+    
+    try {
+      // Check if we have permission
+      if (navigator.permissions) {
+        const permission = await navigator.permissions.query({ name: 'microphone' as PermissionName });
+        setPermissionStates(prev => ({ ...prev, [permissionKey]: permission.state }));
+      }
+
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mediaRecorder = new MediaRecorder(stream);
+      const audioChunks: BlobPart[] = [];
+
+      mediaRecorder.ondataavailable = (event) => {
+        audioChunks.push(event.data);
+      };
+
+      mediaRecorder.onstop = () => {
+        const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+        setQuestions(prev => prev.map(q => 
+          q.id === questionId 
+            ? { 
+                ...q, 
+                [type === 'question' ? 'questionAudio' : 'modelAnswerAudio']: audioBlob 
+              }
+            : q
+        ));
+        stream.getTracks().forEach(track => track.stop());
+      };
+
+      mediaRecorder.start();
+      setRecording({
+        questionId,
+        type,
+        mediaRecorder
+      });
+
+      // Update permission state to granted
+      setPermissionStates(prev => ({ ...prev, [permissionKey]: 'granted' }));
+      
+    } catch (error) {
+      console.error('Error accessing microphone:', error);
+      
+      // Update permission state to denied
+      setPermissionStates(prev => ({ ...prev, [permissionKey]: 'denied' }));
+      
+      // Show user-friendly error message
+      if (error instanceof Error) {
+        if (error.name === 'NotAllowedError') {
+          alert('Microphone access denied. Please allow microphone permissions in your browser settings and try again.');
+        } else if (error.name === 'NotFoundError') {
+          alert('No microphone found. Please check that a microphone is connected to your device.');
+        } else {
+          alert('Could not access microphone. Please check your browser settings and permissions.');
+        }
+      }
+    }
+  }, []);
+
+  const stopRecording = useCallback(() => {
+    if (recording.mediaRecorder) {
+      recording.mediaRecorder.stop();
+      setRecording({
+        questionId: null,
+        type: null,
+        mediaRecorder: null
+      });
+    }
+  }, [recording]);
+
+  const playAudio = useCallback((audioBlob: Blob) => {
+    const audioUrl = URL.createObjectURL(audioBlob);
+    const audio = new Audio(audioUrl);
+    audio.play();
+  }, []);
+
+  const deleteAudio = useCallback((questionId: number, type: 'question' | 'modelAnswer') => {
+    setQuestions(prev => prev.map(q => 
+      q.id === questionId 
+        ? { 
+            ...q, 
+            [type === 'question' ? 'questionAudio' : 'modelAnswerAudio']: null 
+          }
+        : q
+    ));
+  }, []);
 
   const handleFileUpload = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -141,13 +262,7 @@ const ExamCreator = () => {
     
     try {
       if (examData.creationMethod === 'upload' && examData.uploadedFile) {
-        // TODO: Replace with actual file upload API call
-        // const formData = new FormData();
-        // formData.append('file', examData.uploadedFile);
-        // const response = await fetch('/api/upload-exam', {
-        //   method: 'POST',
-        //   body: formData
-        // });
+     
         console.log('TODO: Upload file to server:', examData.uploadedFile.name);
       } else {
         // Manual exam creation
@@ -155,11 +270,8 @@ const ExamCreator = () => {
           ...examData,
           questions: questions.filter(q => q.question.trim() || q.type),
         };
-        // TODO: Replace with actual API call
-        // const response = await fetch('/api/create-exam', {
-        //   method: 'POST',
-        //   body: JSON.stringify(examPayload)
-        // });
+   
+
         console.log('TODO: Save manual exam:', examPayload);
       }
       
@@ -174,126 +286,180 @@ const ExamCreator = () => {
     }
   }, [examData, questions]);
 
-  // Audio Waveform Component
-  const AudioWaveform = ({ color = "#5D1555" }) => (
-    <div className="flex items-center space-x-1">
-      <Volume2 size={40} style={{ color }} />
-      <div className="flex items-center space-x-1">
-        {Array.from({length: 18}).map((_, i) => (
-          <div 
-            key={i}
-            className="w-2 rounded-full"
-            style={{
-              height: `${Math.random() * 30 + 10}px`,
-              backgroundColor: i < 14 ? color : "#707070",
-              marginLeft: '-2px'
-            }}
-          />
-        ))}
+  // Voice Recording Component with improved permission handling
+  const VoiceRecorder = ({ questionId, type, audioBlob }: { 
+    questionId: number; 
+    type: 'question' | 'modelAnswer'; 
+    audioBlob: Blob | null;
+  }) => {
+    const isRecording = recording.questionId === questionId && recording.type === type;
+    const permissionKey = `${questionId}-${type}`;
+    const permissionState = permissionStates[permissionKey];
+    
+    return (
+      <div className="flex items-center space-x-3 p-2">
+        {audioBlob ? (
+          // Audio exists - show play and delete buttons
+          <div className="flex items-center space-x-2">
+            <button
+              onClick={() => playAudio(audioBlob)}
+              className="flex items-center justify-center w-10 h-10 rounded-full transition-colors"
+              style={{ backgroundColor: '#5D1555' }}
+            >
+              <Volume2 size={16} className="text-white" />
+            </button>
+            <div className="flex items-center space-x-1">
+              {Array.from({length: 15}).map((_, i) => (
+                <div 
+                  key={i}
+                  className="w-1 rounded-full"
+                  style={{
+                    height: `${Math.random() * 20 + 8}px`,
+                    backgroundColor: '#5D1555',
+                  }}
+                />
+              ))}
+            </div>
+            <button
+              onClick={() => deleteAudio(questionId, type)}
+              className="flex items-center justify-center w-8 h-8 rounded-full hover:bg-red-100 transition-colors"
+            >
+              <X size={14} className="text-red-500" />
+            </button>
+          </div>
+        ) : isRecording ? (
+          // Currently recording - show stop button
+          <div className="flex items-center space-x-2">
+            <button
+              onClick={stopRecording}
+              className="flex items-center justify-center w-10 h-10 rounded-full animate-pulse"
+              style={{ backgroundColor: '#dc2626' }}
+            >
+              <div className="w-3 h-3 bg-white rounded-sm" />
+            </button>
+            <span className="text-red-600 font-medium animate-pulse">Recording...</span>
+            <div className="flex items-center space-x-1">
+              {Array.from({length: 8}).map((_, i) => (
+                <div 
+                  key={i}
+                  className="w-1 rounded-full bg-red-500 animate-pulse"
+                  style={{
+                    height: `${Math.random() * 15 + 5}px`,
+                    animationDelay: `${i * 100}ms`
+                  }}
+                />
+              ))}
+            </div>
+          </div>
+        ) : (
+          // No audio - show record button with permission handling
+          <div className="flex items-center space-x-2">
+            <button
+              onClick={() => startRecording(questionId, type)}
+              className="flex items-center justify-center w-10 h-10 rounded-full border-2 border-dashed border-gray-400 hover:border-purple-500 hover:bg-purple-50 transition-colors"
+            >
+              <Mic size={16} className="text-gray-500 hover:text-purple-600" />
+            </button>
+            <span className="text-gray-500 text-sm">
+              {permissionState === 'denied' ? 'Click to try recording again' : 'Click to record'}
+            </span>
+          </div>
+        )}
       </div>
-    </div>
-  );
+    );
+  };
 
   const renderQuestionCard = (question: Question, index: number) => {
     const renderQuestionContent = () => {
-      switch (question.type) {
-        case 'MCQ':
-        case 'Writing':
-        case 'Graph':
-          return (
-            <div className="space-y-4">
-              {/* Question Input */}
-              <div className="flex flex-col space-y-4">
-                <div className="w-full">
-                  <label className="block text-xl font-semibold mb-4" style={{ color: '#F1566A' }}>
-                    Question {index + 1}
-                  </label>
-                  <div className="w-full bg-white rounded-[20px] p-4" style={{ minHeight: question.type === 'MCQ' ? '92px' : '62px' }}>
-                    <textarea
-                      value={question.question}
-                      onChange={(e) => handleQuestionChange(question.id, 'question', e.target.value)}
-                      className="w-full border-none outline-none resize-none text-lg"
-                      style={{ 
-                        color: '#1A1A1A',
-                        fontFamily: 'Poppins',
-                        fontSize: '20px',
-                        lineHeight: '30px'
-                      }}
-                      rows={question.type === 'MCQ' ? 2 : 1}
-                      placeholder={question.type === 'MCQ' ? 
-                        "A factory produces 120 chairs in 6 days. If the factory increases its production by 20 chairs every day starting from the 7th day, how many chairs will the factory produce in 10 days?" :
-                        "Explain in words how you would find the perimeter of a rectangle with length 8 cm and width 5 cm"
-                      }
-                    />
-                  </div>
-                </div>
+      return (
+        <div className="space-y-6">
+          {/* Question Section */}
+          <div className="w-full">
+            <label className="block text-xl font-semibold mb-4" style={{ color: '#F1566A' }}>
+              Question {index + 1}
+            </label>
+            
+            {/* Text Input for Question - Hide for Listening questions */}
+            {question.type !== 'Listening' && (
+              <div className="w-full bg-white rounded-[20px] p-4 mb-3" style={{ minHeight: '62px' }}>
+                <textarea
+                  value={question.question}
+                  onChange={(e) => handleQuestionChange(question.id, 'question', e.target.value)}
+                  className="w-full border-none outline-none resize-none text-lg"
+                  style={{ 
+                    color: '#1A1A1A',
+                    fontFamily: 'Poppins',
+                    fontSize: '20px',
+                    lineHeight: '30px'
+                  }}
+                  rows={2}
+                  placeholder="Enter your question here..."
+                />
+              </div>
+            )}
+            
+            {/* Voice Recorder for Question - Only for Listening questions */}
+            {question.type === 'Listening' && (
+              <div className="bg-white rounded-[20px] p-2">
+                <VoiceRecorder 
+                  questionId={question.id} 
+                  type="question" 
+                  audioBlob={question.questionAudio || null} 
+                />
+              </div>
+            )}
+          </div>
 
-                {/* Model Answer */}
-                <div className="w-full">
-                  <label className="block text-xl font-semibold mb-4" style={{ color: '#F1566A' }}>
-                    Model Answer
-                  </label>
-                  <div className="w-full bg-white rounded-[20px] p-4" style={{ minHeight: question.type === 'Writing' ? '92px' : question.type === 'Graph' ? '120px' : '62px' }}>
-                    {question.type === 'Graph' ? (
-                      <div className="flex items-center justify-center h-24">
-                        <div className="w-32 h-20 bg-gray-200 rounded flex items-center justify-center">
-                          <BarChart3 className="text-gray-400" size={32} />
-                        </div>
-                      </div>
-                    ) : (
-                      <textarea
-                        value={question.modelAnswer || ''}
-                        onChange={(e) => handleQuestionChange(question.id, 'modelAnswer', e.target.value)}
-                        className="w-full border-none outline-none resize-none text-lg"
-                        style={{ 
-                          color: '#1A1A1A',
-                          fontFamily: 'Poppins',
-                          fontSize: '20px',
-                          lineHeight: '30px'
-                        }}
-                        rows={question.type === 'Writing' ? 2 : 1}
-                        placeholder={question.type === 'MCQ' ? '225' : 'To find the perimeter of a rectangle, I add all the sides together. A rectangle has two lengths and two widths. So, I calculate 8 + 5 + 8 + 5 = 26. The perimeter is 26 cm'}
-                      />
-                    )}
+          {/* Model Answer Section */}
+          <div className="w-full">
+            <label className="block text-xl font-semibold mb-4" style={{ color: '#F1566A' }}>
+              Model Answer
+            </label>
+            
+            {/* Special handling for different question types */}
+            {question.type === 'Graph' ? (
+              <div className="w-full bg-white rounded-[20px] p-4 mb-3" style={{ minHeight: '120px' }}>
+                <div className="flex items-center justify-center h-24">
+                  <div className="w-32 h-20 bg-gray-200 rounded flex items-center justify-center">
+                    <BarChart3 className="text-gray-400" size={32} />
                   </div>
                 </div>
               </div>
-            </div>
-          );
-
-        case 'Listening':
-          return (
-            <div className="space-y-4">
-              {/* Question Audio */}
-              <div className="w-full">
-                <label className="block text-xl font-semibold mb-4" style={{ color: '#F1566A' }}>
-                  Question {index + 1}
-                </label>
-                <div className="w-full bg-white rounded-[20px] p-4 h-18 flex items-center">
-                  <AudioWaveform />
-                </div>
+            ) : question.type === 'Listening' ? (
+              // For listening questions, only show audio recorder, no text input
+              <div className="bg-white rounded-[20px] p-2">
+                <VoiceRecorder 
+                  questionId={question.id} 
+                  type="modelAnswer" 
+                  audioBlob={question.modelAnswerAudio || null} 
+                />
               </div>
-
-              {/* Model Answer Audio */}
-              <div className="w-full">
-                <label className="block text-xl font-semibold mb-4" style={{ color: '#F1566A' }}>
-                  Model Answer
-                </label>
-                <div className="w-full bg-white rounded-[20px] p-4 h-18 flex items-center">
-                  <AudioWaveform />
-                </div>
+            ) : (
+              // Text input for MCQ, Writing
+              <div className="w-full bg-white rounded-[20px] p-4 mb-3" style={{ minHeight: question.type === 'Writing' ? '92px' : '62px' }}>
+                <textarea
+                  value={question.modelAnswer || ''}
+                  onChange={(e) => handleQuestionChange(question.id, 'modelAnswer', e.target.value)}
+                  className="w-full border-none outline-none resize-none text-lg"
+                  style={{ 
+                    color: '#1A1A1A',
+                    fontFamily: 'Poppins',
+                    fontSize: '20px',
+                    lineHeight: '30px'
+                  }}
+                  rows={question.type === 'Writing' ? 2 : 1}
+                  placeholder={question.type === 'MCQ' ? '225' : 'Enter the model answer...'}
+                />
               </div>
-            </div>
-          );
-
-        default:
-          return null;
-      }
+            )}
+          </div>
+        </div>
+      );
     };
 
     return (
       <div className="w-full bg-gray-100 rounded-[20px] p-6 relative" style={{ backgroundColor: '#F7F7F7' }}>
-        {/* Remove button - only for additional questions */}
+        {/* Remove button  */}
         {questions.length > 4 && question.id > 4 && (
           <button
             onClick={() => removeQuestion(question.id)}
