@@ -1,12 +1,12 @@
 'use client';
 
 import React, { useState, useCallback } from 'react';
-import { 
-  Plus, 
-  FileText, 
-  Edit, 
-  BarChart3, 
-  Mic, 
+import {
+  Plus,
+  FileText,
+  Edit,
+  BarChart3,
+  Mic,
   Upload,
   X,
   Paperclip,
@@ -44,7 +44,7 @@ const ExamCreator = () => {
     duration: 60,
     uploadedFile: null
   });
-  
+
   // Initialize with 4 default question cards - all expanded
   const [questions, setQuestions] = useState<Question[]>([
     {
@@ -88,7 +88,7 @@ const ExamCreator = () => {
       modelAnswerAudio: null
     }
   ]);
-  
+
   const [loading, setLoading] = useState(false);
   const [recording, setRecording] = useState<{
     questionId: number | null;
@@ -107,7 +107,7 @@ const ExamCreator = () => {
 
   const subjects = ['Math', 'Science', 'English', 'History', 'Geography'];
   const grades = ['Grade 9', 'Grade 10', 'Grade 11', 'Grade 12'];
-  
+
   const questionTypes = [
     { id: 'MCQ', label: 'MCQ' },
     { id: 'Writing', label: 'Writing' },
@@ -120,21 +120,21 @@ const ExamCreator = () => {
   }, []);
 
   const handleQuestionChange = useCallback((questionId: number, field: string, value: string) => {
-    setQuestions(prev => prev.map(q => 
-      q.id === questionId 
-        ? { 
-            ...q, 
-            [field]: value,
-            ...(field === 'type' && value === 'MCQ' ? { options: ['', '', '', ''] } : {}),
-            ...(field === 'type' && value !== 'MCQ' ? { options: [] } : {}),
-            // Clear question and model answer text when switching to Listening
-            ...(field === 'type' && value === 'Listening' ? { 
-              question: '', 
-              modelAnswer: '',
-              questionAudio: null,
-              modelAnswerAudio: null
-            } : {})
-          }
+    setQuestions(prev => prev.map(q =>
+      q.id === questionId
+        ? {
+          ...q,
+          [field]: value,
+          ...(field === 'type' && value === 'MCQ' ? { options: ['', '', '', ''] } : {}),
+          ...(field === 'type' && value !== 'MCQ' ? { options: [] } : {}),
+          // Clear question and model answer text when switching to Listening
+          ...(field === 'type' && value === 'Listening' ? {
+            question: '',
+            modelAnswer: '',
+            questionAudio: null,
+            modelAnswerAudio: null
+          } : {})
+        }
         : q
     ));
   }, []);
@@ -142,7 +142,7 @@ const ExamCreator = () => {
   const addNewQuestion = useCallback(() => {
     const newQuestion: Question = {
       id: Date.now(),
-      type: 'MCQ', // Default to MCQ
+      type: 'MCQ',
       question: '',
       options: ['', '', '', ''],
       correctAnswer: '',
@@ -162,7 +162,7 @@ const ExamCreator = () => {
   // Voice Recording Functions with improved permission handling
   const startRecording = useCallback(async (questionId: number, type: 'question' | 'modelAnswer') => {
     const permissionKey = `${questionId}-${type}`;
-    
+
     try {
       // Check if we have permission
       if (navigator.permissions) {
@@ -180,12 +180,12 @@ const ExamCreator = () => {
 
       mediaRecorder.onstop = () => {
         const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
-        setQuestions(prev => prev.map(q => 
-          q.id === questionId 
-            ? { 
-                ...q, 
-                [type === 'question' ? 'questionAudio' : 'modelAnswerAudio']: audioBlob 
-              }
+        setQuestions(prev => prev.map(q =>
+          q.id === questionId
+            ? {
+              ...q,
+              [type === 'question' ? 'questionAudio' : 'modelAnswerAudio']: audioBlob
+            }
             : q
         ));
         stream.getTracks().forEach(track => track.stop());
@@ -200,13 +200,13 @@ const ExamCreator = () => {
 
       // Update permission state to granted
       setPermissionStates(prev => ({ ...prev, [permissionKey]: 'granted' }));
-      
+
     } catch (error) {
       console.error('Error accessing microphone:', error);
-      
+
       // Update permission state to denied
       setPermissionStates(prev => ({ ...prev, [permissionKey]: 'denied' }));
-      
+
       // Show user-friendly error message
       if (error instanceof Error) {
         if (error.name === 'NotAllowedError') {
@@ -238,12 +238,12 @@ const ExamCreator = () => {
   }, []);
 
   const deleteAudio = useCallback((questionId: number, type: 'question' | 'modelAnswer') => {
-    setQuestions(prev => prev.map(q => 
-      q.id === questionId 
-        ? { 
-            ...q, 
-            [type === 'question' ? 'questionAudio' : 'modelAnswerAudio']: null 
-          }
+    setQuestions(prev => prev.map(q =>
+      q.id === questionId
+        ? {
+          ...q,
+          [type === 'question' ? 'questionAudio' : 'modelAnswerAudio']: null
+        }
         : q
     ));
   }, []);
@@ -259,10 +259,10 @@ const ExamCreator = () => {
 
   const handleUploadExam = useCallback(async () => {
     setLoading(true);
-    
+
     try {
       if (examData.creationMethod === 'upload' && examData.uploadedFile) {
-     
+
         console.log('TODO: Upload file to server:', examData.uploadedFile.name);
       } else {
         // Manual exam creation
@@ -270,11 +270,11 @@ const ExamCreator = () => {
           ...examData,
           questions: questions.filter(q => q.question.trim() || q.type),
         };
-   
+
 
         console.log('TODO: Save manual exam:', examPayload);
       }
-      
+
       // Simulate upload
       setTimeout(() => {
         setLoading(false);
@@ -287,15 +287,15 @@ const ExamCreator = () => {
   }, [examData, questions]);
 
   // Voice Recording Component with improved permission handling
-  const VoiceRecorder = ({ questionId, type, audioBlob }: { 
-    questionId: number; 
-    type: 'question' | 'modelAnswer'; 
+  const VoiceRecorder = ({ questionId, type, audioBlob }: {
+    questionId: number;
+    type: 'question' | 'modelAnswer';
     audioBlob: Blob | null;
   }) => {
     const isRecording = recording.questionId === questionId && recording.type === type;
     const permissionKey = `${questionId}-${type}`;
     const permissionState = permissionStates[permissionKey];
-    
+
     return (
       <div className="flex items-center space-x-3 p-2">
         {audioBlob ? (
@@ -309,8 +309,8 @@ const ExamCreator = () => {
               <Volume2 size={16} className="text-white" />
             </button>
             <div className="flex items-center space-x-1">
-              {Array.from({length: 15}).map((_, i) => (
-                <div 
+              {Array.from({ length: 15 }).map((_, i) => (
+                <div
                   key={i}
                   className="w-1 rounded-full"
                   style={{
@@ -339,8 +339,8 @@ const ExamCreator = () => {
             </button>
             <span className="text-red-600 font-medium animate-pulse">Recording...</span>
             <div className="flex items-center space-x-1">
-              {Array.from({length: 8}).map((_, i) => (
-                <div 
+              {Array.from({ length: 8 }).map((_, i) => (
+                <div
                   key={i}
                   className="w-1 rounded-full bg-red-500 animate-pulse"
                   style={{
@@ -352,7 +352,7 @@ const ExamCreator = () => {
             </div>
           </div>
         ) : (
-          // No audio - show record button with permission handling
+          // No audio
           <div className="flex items-center space-x-2">
             <button
               onClick={() => startRecording(questionId, type)}
@@ -378,7 +378,7 @@ const ExamCreator = () => {
             <label className="block text-xl font-semibold mb-4" style={{ color: '#F1566A' }}>
               Question {index + 1}
             </label>
-            
+
             {/* Text Input for Question - Hide for Listening questions */}
             {question.type !== 'Listening' && (
               <div className="w-full bg-white rounded-[20px] p-4 mb-3" style={{ minHeight: '62px' }}>
@@ -386,7 +386,7 @@ const ExamCreator = () => {
                   value={question.question}
                   onChange={(e) => handleQuestionChange(question.id, 'question', e.target.value)}
                   className="w-full border-none outline-none resize-none text-lg"
-                  style={{ 
+                  style={{
                     color: '#1A1A1A',
                     fontFamily: 'Poppins',
                     fontSize: '20px',
@@ -397,14 +397,14 @@ const ExamCreator = () => {
                 />
               </div>
             )}
-            
+
             {/* Voice Recorder for Question - Only for Listening questions */}
             {question.type === 'Listening' && (
               <div className="bg-white rounded-[20px] p-2">
-                <VoiceRecorder 
-                  questionId={question.id} 
-                  type="question" 
-                  audioBlob={question.questionAudio || null} 
+                <VoiceRecorder
+                  questionId={question.id}
+                  type="question"
+                  audioBlob={question.questionAudio || null}
                 />
               </div>
             )}
@@ -415,7 +415,7 @@ const ExamCreator = () => {
             <label className="block text-xl font-semibold mb-4" style={{ color: '#F1566A' }}>
               Model Answer
             </label>
-            
+
             {/* Special handling for different question types */}
             {question.type === 'Graph' ? (
               <div className="w-full bg-white rounded-[20px] p-4 mb-3" style={{ minHeight: '120px' }}>
@@ -428,10 +428,10 @@ const ExamCreator = () => {
             ) : question.type === 'Listening' ? (
               // For listening questions, only show audio recorder, no text input
               <div className="bg-white rounded-[20px] p-2">
-                <VoiceRecorder 
-                  questionId={question.id} 
-                  type="modelAnswer" 
-                  audioBlob={question.modelAnswerAudio || null} 
+                <VoiceRecorder
+                  questionId={question.id}
+                  type="modelAnswer"
+                  audioBlob={question.modelAnswerAudio || null}
                 />
               </div>
             ) : (
@@ -441,7 +441,7 @@ const ExamCreator = () => {
                   value={question.modelAnswer || ''}
                   onChange={(e) => handleQuestionChange(question.id, 'modelAnswer', e.target.value)}
                   className="w-full border-none outline-none resize-none text-lg"
-                  style={{ 
+                  style={{
                     color: '#1A1A1A',
                     fontFamily: 'Poppins',
                     fontSize: '20px',
@@ -480,7 +480,7 @@ const ExamCreator = () => {
               value={question.type}
               onChange={(e) => handleQuestionChange(question.id, 'type', e.target.value)}
               className="w-full h-16 px-4 bg-white border border-white rounded-[20px] appearance-none text-lg"
-              style={{ 
+              style={{
                 color: '#555555',
                 fontFamily: 'Poppins',
                 fontSize: '18px'
@@ -490,8 +490,8 @@ const ExamCreator = () => {
                 <option key={type.id} value={type.id}>{type.label}</option>
               ))}
             </select>
-            <ChevronDown 
-              className="absolute right-6 top-1/2 transform -translate-y-1/2 pointer-events-none" 
+            <ChevronDown
+              className="absolute right-6 top-1/2 transform -translate-y-1/2 pointer-events-none"
               size={24}
               style={{ color: '#555555' }}
             />
@@ -507,23 +507,19 @@ const ExamCreator = () => {
   return (
     <div className="min-h-screen bg-gray-50" dir="ltr">
       {/* Header */}
-      <header className="bg-white shadow-sm border-b">
-        <div className="max-w-6xl mx-auto px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-sm">A</span>
-              </div>
-              <h1 className="text-xl font-bold text-gray-900">Add New Exam</h1>
-            </div>
-          </div>
-        </div>
-      </header>
+<header className="bg-white shadow-sm border-b">
+  <div className="max-w-6xl mx-auto px-6 py-4">
+    <h1 className="text-xl font-bold text-gray-900 text-center  m-0 leading-none">
+      Add New Exam
+    </h1>
+  </div>
+</header>
+
 
       <main className="max-w-6xl mx-auto px-6 py-8">
         {/* Main Container */}
         <div className="w-full bg-white rounded-[40px] p-8 relative" style={{ maxWidth: '1200px', margin: '0 auto' }}>
-          
+
           {/* Top Section */}
           <div className="flex flex-col items-center space-y-10 mb-12">
             {/* Subject and Grade */}
@@ -537,7 +533,7 @@ const ExamCreator = () => {
                     value={examData.subject}
                     onChange={(e) => handleExamDataChange('subject', e.target.value)}
                     className="w-full h-16 px-6 border border-gray-300 rounded-[20px] appearance-none text-lg"
-                    style={{ 
+                    style={{
                       color: '#555555',
                       fontFamily: 'Poppins',
                       fontSize: '18px'
@@ -547,14 +543,14 @@ const ExamCreator = () => {
                       <option key={subject} value={subject}>{subject}</option>
                     ))}
                   </select>
-                  <ChevronDown 
-                    className="absolute right-6 top-1/2 transform -translate-y-1/2 pointer-events-none" 
+                  <ChevronDown
+                    className="absolute right-6 top-1/2 transform -translate-y-1/2 pointer-events-none"
                     size={24}
                     style={{ color: '#555555' }}
                   />
                 </div>
               </div>
-              
+
               <div className="flex-1">
                 <label className="block text-xl font-medium mb-4" style={{ color: '#1A1A1A', fontFamily: 'Poppins' }}>
                   Grade
@@ -564,7 +560,7 @@ const ExamCreator = () => {
                     value={examData.grade}
                     onChange={(e) => handleExamDataChange('grade', e.target.value)}
                     className="w-full h-16 px-6 border border-gray-300 rounded-[20px] appearance-none text-lg"
-                    style={{ 
+                    style={{
                       color: '#555555',
                       fontFamily: 'Poppins',
                       fontSize: '18px'
@@ -574,8 +570,8 @@ const ExamCreator = () => {
                       <option key={grade} value={grade}>{grade}</option>
                     ))}
                   </select>
-                  <ChevronDown 
-                    className="absolute right-6 top-1/2 transform -translate-y-1/2 pointer-events-none" 
+                  <ChevronDown
+                    className="absolute right-6 top-1/2 transform -translate-y-1/2 pointer-events-none"
                     size={24}
                     style={{ color: '#555555' }}
                   />
@@ -588,26 +584,24 @@ const ExamCreator = () => {
               <div className="flex bg-gray-100 rounded-full p-1" style={{ backgroundColor: '#F7F7F7', width: '312px', height: '56px' }}>
                 <button
                   onClick={() => handleExamDataChange('creationMethod', 'upload')}
-                  className={`flex items-center px-4 py-3 rounded-full transition-all ${
-                    examData.creationMethod === 'upload'
+                  className={`flex items-center px-4 py-3 rounded-full transition-all ${examData.creationMethod === 'upload'
                       ? 'bg-white shadow-sm'
                       : ''
-                  }`}
+                    }`}
                   style={{ width: '151px', height: '48px' }}
                 >
                   <Paperclip className="mr-2" size={24} style={{ color: '#555555' }} />
                   <span style={{ color: '#555555', fontFamily: 'Poppins', fontSize: '16px' }}>Upload File</span>
                 </button>
-                
+
                 <button
                   onClick={() => handleExamDataChange('creationMethod', 'manual')}
-                  className={`flex items-center px-4 py-3 rounded-full transition-all ${
-                    examData.creationMethod === 'manual'
+                  className={`flex items-center px-4 py-3 rounded-full transition-all ${examData.creationMethod === 'manual'
                       ? 'text-white shadow-sm'
                       : ''
-                  }`}
-                  style={{ 
-                    width: '137px', 
+                    }`}
+                  style={{
+                    width: '137px',
                     height: '48px',
                     backgroundColor: examData.creationMethod === 'manual' ? '#5D1555' : 'transparent'
                   }}
@@ -635,7 +629,7 @@ const ExamCreator = () => {
                   <p className="text-lg text-gray-600 mb-2">Click to upload exam file</p>
                   <p className="text-sm text-gray-500">Supports PDF, Word, Excel files</p>
                 </label>
-                
+
                 {examData.uploadedFile && (
                   <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg">
                     <div className="flex items-center justify-center space-x-2">
@@ -668,7 +662,7 @@ const ExamCreator = () => {
                 <button
                   onClick={addNewQuestion}
                   className="flex items-center px-6 py-3 border-2 rounded-[20px] transition-colors"
-                  style={{ 
+                  style={{
                     borderColor: '#5D1555',
                     color: '#5D1555',
                     width: '240px',

@@ -33,15 +33,7 @@ export default function DataEntryLayout({
               >
                 All Exams
               </Link>
-              <Link 
-                href="/dashboard/data-entry/templates"
-                className="text-gray-600 hover:text-gray-900"
-              >
-                Templates
-              </Link>
-              <button className="bg-blue-600 text-white px-3 py-1 rounded-md hover:bg-blue-700">
-                Log Out
-              </button>
+          
             </div>
           </div>
         </div>
