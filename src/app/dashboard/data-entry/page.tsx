@@ -1,58 +1,72 @@
-'use client';
+// src/app/dashboard/data-entry/page.tsx - Main Data Entry Page
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import Link from 'next/link';
+import { Metadata } from 'next';
+import DataEntryClient from './DataEntryClient';
 
-export default function DataEntryDashboard() {
-  const router = useRouter();
-  const [examType, setExamType] = useState<string>('');
+// SEO Metadata (Server Component)
+export const metadata = {
+  title: 'Data Entry - Add New Exam',
+  description: 'Create and manage exams with MCQ, writing, graph and listening types.',
+  keywords: [
+    'Add exam',
+    'Exam management',
+    'e-learning',
+    'LMS',
+    'online exams'
+  ],
+  openGraph: {
+    title: 'Data Entry - ASTAR',
+    description: 'Create interactive exams with multiple question types',
+    type: 'website',
+    locale: 'en_US',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Data Entry - ASTAR',
+    description: 'Create interactive exams with multiple question types',
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+  alternates: {
+    canonical: '/dashboard/data-entry',
+  },
+};
 
-  const handleCreateExam = () => {
-    if (examType) {
-      router.push(`/dashboard/data-entry/create-exam?type=${examType}`);
-    }
-  };
-
+// Server Component (for SEO and initial load performance)
+export default function DataEntryPage() {
   return (
-    <div className="container mx-auto px-4 py-8">
-      <h1 className="text-3xl font-bold mb-8">Data Entry Dashboard</h1>
-      
-      <div className="bg-white rounded-lg shadow-md p-6 mb-8">
-        <h2 className="text-xl font-semibold mb-4">Create New Exam</h2>
-        
-        <div className="mb-4">
-          <label htmlFor="examType" className="block text-sm font-medium text-gray-700 mb-1">
-            Select Question Type
-          </label>
-          <select
-            id="examType"
-            value={examType}
-            onChange={(e) => setExamType(e.target.value)}
-            className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-          >
-            <option value="">Select a question type</option>
-            <option value="written">Written</option>
-            <option value="mcq">Multiple Choice</option>
-            <option value="graph">Graph-based</option>
-            <option value="recording">Recording</option>
-          </select>
-        </div>
-        
-        <button
-          onClick={handleCreateExam}
-          disabled={!examType}
-          className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed"
-        >
-          Create Exam
-        </button>
-      </div>
-      
-      <div className="bg-white rounded-lg shadow-md p-6">
-        <h2 className="text-xl font-semibold mb-4">Recent Exams</h2>
-        <p className="text-gray-500 italic">No exams created yet.</p>
-        {/* This will be replaced with a list of exams once we have data */}
-      </div>
-    </div>
+    <>
+      {/* JSON-LD Schema for SEO */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebApplication",
+            "name": "ASTAR Exams Management",
+            "description": "Create and manage online exams",
+            "url": (process.env.NEXT_PUBLIC_SITE_URL || '') + "/dashboard/data-entry",
+            "applicationCategory": "EducationApplication",
+            "operatingSystem": "Web Browser",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "featureList": [
+              "MCQ questions",
+              "Writing questions",
+              "Graph questions",
+              "Audio recording",
+              "Exam management",
+              "Performance tracking"
+            ]
+          })
+        }}
+      />
+      <DataEntryClient />
+    </>
   );
 }

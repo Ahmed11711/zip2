@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 
 interface DashboardCard {
   title: string;
@@ -14,9 +15,16 @@ interface DashboardCard {
 }
 
 export default function Dashboard() {
+  const router = useRouter();
   // In a real application, this would come from authentication
   const [userRole, setUserRole] = useState<'teacher' | 'student' | 'admin' | 'data-entry'>('data-entry');
   const [searchTerm, setSearchTerm] = useState<string>('');
+
+  // Redirect to data-entry overview by default
+  useEffect(() => {
+    // Auto-redirect to data-entry overview for now
+    router.push('/dashboard/data-entry/overview');
+  }, [router]);
   
   const dashboardCards: DashboardCard[] = [
     {

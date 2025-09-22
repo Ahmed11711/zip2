@@ -1,153 +1,57 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-
-type NavItem = {
-  name: string;
-  href: string;
-  current: boolean;
-};
+import { usePathname } from 'next/navigation';
 
 export default function DashboardNav() {
-  const [navigation, setNavigation] = useState<NavItem[]>([
-    { name: 'Dashboard', href: '/dashboard', current: true },
-    { name: 'Past Exams', href: '/dashboard/past-exams', current: false },
-    { name: 'Data Entry', href: '/dashboard/data-entry', current: false },
-    { name: 'Templates', href: '/dashboard/templates', current: false },
-  ]);
-
-  const handleNavClick = (clickedIndex: number) => {
-    const updatedNavigation = navigation.map((item, index) => ({
-      ...item,
-      current: index === clickedIndex,
-    }));
-    setNavigation(updatedNavigation);
-  };
+  const pathname = usePathname();
+  const isCreateExam = pathname === '/dashboard/data-entry';
 
   return (
-    <nav className="bg-white shadow">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16">
-          <div className="flex">
-            <div className="flex-shrink-0 flex items-center">
-              <Link href="/dashboard">
-                <Image
-                  className="h-8 w-auto"
-                  src="/astra-logo.svg"
-                  alt="Astra Logo"
-                  width={32}
-                  height={32}
-                  priority
-                />
-                <span className="ml-2 text-xl font-bold text-gray-900">ASTAR</span>
-              </Link>
-            </div>
-            <div className="hidden sm:ml-6 sm:flex sm:space-x-8">
-              {navigation.map((item, index) => (
-                <Link
-                  key={item.name}
-                  href={item.href}
-                  onClick={() => handleNavClick(index)}
-                  className={`${item.current
-                    ? 'border-purple-500 text-gray-900'
-                    : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'
-                    } inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium`}
-                  aria-current={item.current ? 'page' : undefined}
-                >
-                  {item.name}
-                </Link>
-              ))}
-            </div>
-          </div>
-          <div className="hidden sm:ml-6 sm:flex sm:items-center">
-            <button
-              type="button"
-              className="bg-white p-1 rounded-full text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500"
-            >
-              <span className="sr-only">View notifications</span>
-              <svg
-                className="h-6 w-6"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                aria-hidden="true"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-                />
-              </svg>
-            </button>
+    <nav className="bg-white shadow-sm border-b">
+      <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+        <Link href="/dashboard" className="flex items-center">
+          <Image
+            className="h-8 w-auto"
+            src="/astra-logo.svg"
+            alt="Astra Logo"
+            width={32}
+            height={32}
+            priority
+          />
+         <span className="ml-2 text-xl font-bold" style={{ color: '#5D1555' }}>
+    ASTAR
+  </span> 
 
-            {/* Profile dropdown */}
-            <div className="ml-3 relative">
-              <div>
-                <button
-                  type="button"
-                  className="bg-white rounded-full flex text-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500"
-                  id="user-menu-button"
-                  aria-expanded="false"
-                  aria-haspopup="true"
-                >
-                  <span className="sr-only">Open user menu</span>
-                  <div className="h-8 w-8 rounded-full bg-gradient-to-r from-pink-500 to-purple-500 flex items-center justify-center text-white font-bold">
-                    T
-                  </div>
-                </button>
-              </div>
-            </div>
-          </div>
-          <div className="-mr-2 flex items-center sm:hidden">
-            {/* Mobile menu button */}
-            <button
-              type="button"
-              className="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-purple-500"
-              aria-controls="mobile-menu"
-              aria-expanded="false"
-            >
-              <span className="sr-only">Open main menu</span>
-              <svg
-                className="block h-6 w-6"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                aria-hidden="true"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 6h16M4 12h16M4 18h16"
-                />
-              </svg>
-            </button>
-          </div>
-        </div>
-      </div>
+        </Link>
 
-      {/* Mobile menu, show/hide based on menu state */}
-      <div className="sm:hidden hidden" id="mobile-menu">
-        <div className="pt-2 pb-3 space-y-1">
-          {navigation.map((item) => (
+        {/* Center label when creating exam */}
+        {isCreateExam ? (
+          <div className="absolute left-1/2 -translate-x-1/2">
+            <span className="text-lg font-semibold text-gray-900">Add New Exam</span>
+          </div>
+        ) : (
+          <div className="absolute left-1/2 -translate-x-1/2 flex items-center space-x-4">
             <Link
-              key={item.name}
-              href={item.href}
-              className={`${item.current
-                ? 'bg-purple-50 border-purple-500 text-purple-700'
-                : 'border-transparent text-gray-500 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-700'
-                } block pl-3 pr-4 py-2 border-l-4 text-base font-medium`}
-              aria-current={item.current ? 'page' : undefined}
+              href="/dashboard"
+              className="px-4 py-2 rounded-full text-sm font-medium"
+              style={{ backgroundColor: '#EEE7EE', color: '#5D1555' }}
             >
-              {item.name}
+              Dashboard
             </Link>
-          ))}
-        </div>
+            <Link
+              href="/dashboard/past-exams"
+              className="px-4 py-2 rounded-full text-sm font-medium"
+              style={{ backgroundColor: '#5D1555', color: '#ffffff' }}
+            >
+              Past Exams
+            </Link>
+          </div>
+        )}
+
+        {/* Right spacer to balance flex */}
+        <div className="w-10" />
       </div>
     </nav>
   );
