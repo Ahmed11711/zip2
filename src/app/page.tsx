@@ -13,6 +13,6 @@ export const metadata: Metadata = {
 // Use Server Component for better performance
 export default function Home() {
   // Redirect to dashboard page
-
+  redirect('/dashboard/data-entry/exams');
   return null;
 }

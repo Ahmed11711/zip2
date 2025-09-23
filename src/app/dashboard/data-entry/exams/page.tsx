@@ -1,53 +1,82 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { 
-  Plus, 
   Edit, 
   Trash2, 
-  Eye, 
-  Search,
-  Filter
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 
-// ==========================================
-// EXAM LIST PAGE - Shows saved exams
-// ==========================================
-
+// SEO-optimized interfaces with proper TypeScript
 interface Exam {
   id: string;
-  title: string;
   subject: string;
-  duration: number;
-  difficulty: string;
-  description: string;
-  totalQuestions: number;
-  totalPoints: number;
+  paper: string;
+  grade: number;
+  month: string;
+  questionNumbers: number;
   createdAt: string;
-  status: string;
+  status: 'active' | 'draft' | 'archived';
+  difficulty: 'easy' | 'medium' | 'hard';
+  description?: string;
 }
 
-const ExamsPage = () => {
-  const router = useRouter();
-  const [exams, setExams] = useState<Exam[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [filterSubject, setFilterSubject] = useState('');
-  const [filterTopic, setFilterTopic] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 10;
-  const [confirmId, setConfirmId] = useState<string | null>(null);
+interface FilterState {
+  month: string;
+  grade: string;
+  topic: string;
+  subject: string;
+}
 
-  // Load exams from localStorage (test mode)
+interface PaginationState {
+  currentPage: number;
+  itemsPerPage: number;
+  totalItems: number;
+}
+const ExamsPage: React.FC = () => {
+  // State management
+  const [exams, setExams] = useState<Exam[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [filters, setFilters] = useState<FilterState>({
+    month: '',
+    grade: '',
+    topic: '',
+    subject: ''
+  });
+  const [pagination, setPagination] = useState<PaginationState>({
+    currentPage: 1,
+    itemsPerPage: 10,
+    totalItems: 0
+  });
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+
+  // Mock data
+  const mockExams: Exam[] = [
+    { id: '1', subject: 'Math', paper: 'Paper 1', grade: 8, month: 'Sep', questionNumbers: 20, createdAt: '2024-09-01', status: 'active', difficulty: 'medium' },
+    { id: '2', subject: 'History', paper: 'Paper 1', grade: 7, month: 'Sep', questionNumbers: 15, createdAt: '2024-09-02', status: 'active', difficulty: 'easy' },
+    { id: '3', subject: 'Science', paper: 'Paper 3', grade: 6, month: 'Sep', questionNumbers: 14, createdAt: '2024-09-03', status: 'active', difficulty: 'hard' },
+    { id: '4', subject: 'English', paper: 'Paper 4', grade: 5, month: 'Sep', questionNumbers: 25, createdAt: '2024-09-04', status: 'active', difficulty: 'medium' },
+    { id: '5', subject: 'Math', paper: 'Paper 5', grade: 4, month: 'Sep', questionNumbers: 30, createdAt: '2024-09-05', status: 'active', difficulty: 'easy' },
+    { id: '6', subject: 'Math', paper: 'Paper 6', grade: 5, month: 'Sep', questionNumbers: 18, createdAt: '2024-09-06', status: 'active', difficulty: 'medium' },
+    { id: '7', subject: 'Art', paper: 'Paper 7', grade: 5, month: 'Sep', questionNumbers: 5, createdAt: '2024-09-07', status: 'active', difficulty: 'easy' },
+    { id: '8', subject: 'Art', paper: 'Paper 8', grade: 5, month: 'Sep', questionNumbers: 10, createdAt: '2024-09-08', status: 'active', difficulty: 'medium' },
+    { id: '9', subject: 'English', paper: 'Paper 9', grade: 7, month: 'Sep', questionNumbers: 25, createdAt: '2024-09-09', status: 'active', difficulty: 'hard' },
+    { id: '10', subject: 'Art', paper: 'Paper 10', grade: 2, month: 'Sep', questionNumbers: 20, createdAt: '2024-09-10', status: 'active', difficulty: 'easy' },
+    { id: '11', subject: 'Science', paper: 'Paper 11', grade: 9, month: 'Sep', questionNumbers: 8, createdAt: '2024-09-11', status: 'active', difficulty: 'hard' },
+    { id: '12', subject: 'Art', paper: 'Paper 12', grade: 9, month: 'Sep', questionNumbers: 15, createdAt: '2024-09-12', status: 'active', difficulty: 'medium' }
+  ];
+
+  // Load data on component mount
   useEffect(() => {
-    const loadExams = () => {
+    const loadExams = async (): Promise<void> => {
       try {
-        const savedExams = localStorage.getItem('saved_exams');
-        if (savedExams) {
-          const parsedExams = JSON.parse(savedExams);
-          setExams(parsedExams);
-        }
+        setLoading(true);
+        // Simulate API call
+        await new Promise(resolve => setTimeout(resolve, 500));
+        setExams(mockExams);
+        setPagination(prev => ({ ...prev, totalItems: mockExams.length }));
       } catch (error) {
         console.error('Error loading exams:', error);
       } finally {
@@ -58,64 +87,122 @@ const ExamsPage = () => {
     loadExams();
   }, []);
 
-  // ==========================================
-  // TODO: REPLACE WITH ACTUAL API CALL
-  // ==========================================
- 
-  const handleDeleteExam = (examId: string) => {
-    if (window.confirm('Are you sure you want to delete this exam?')) {
-      try {
-        const updatedExams = exams.filter(exam => exam.id !== examId);
-        setExams(updatedExams);
-        localStorage.setItem('saved_exams', JSON.stringify(updatedExams));
-      } catch (error) {
-        console.error('Error deleting exam:', error);
-      }
-    }
+
+  const filteredExams = useMemo((): Exam[] => {
+    return exams.filter(exam => {
+      const matchesMonth = !filters.month || exam.month === filters.month;
+      const matchesGrade = !filters.grade || exam.grade.toString() === filters.grade;
+      const matchesSubject = !filters.subject || exam.subject === filters.subject;
+      const matchesTopic = !filters.topic || exam.subject.toLowerCase().includes(filters.topic.toLowerCase());
+      
+      return matchesMonth && matchesGrade && matchesSubject && matchesTopic;
+    });
+  }, [exams, filters]);
+
+
+  const paginatedExams = useMemo((): Exam[] => {
+    const startIndex = (pagination.currentPage - 1) * pagination.itemsPerPage;
+    const endIndex = startIndex + pagination.itemsPerPage;
+    return filteredExams.slice(startIndex, endIndex);
+  }, [filteredExams, pagination.currentPage, pagination.itemsPerPage]);
+
+
+  const uniqueMonths = useMemo(() => [...new Set(exams.map(exam => exam.month))], [exams]);
+  const uniqueGrades = useMemo(() => [...new Set(exams.map(exam => exam.grade.toString()))].sort(), [exams]);
+  const uniqueSubjects = useMemo(() => [...new Set(exams.map(exam => exam.subject))], [exams]);
+
+  // Filter handlers
+  const handleFilterChange = (filterType: keyof FilterState, value: string): void => {
+    setFilters(prev => ({ ...prev, [filterType]: value }));
+    setPagination(prev => ({ ...prev, currentPage: 1 })); // Reset to first page
   };
 
-  const handleViewExam = (examId: string) => {
-    // TODO: Navigate to exam preview page
-    console.log('Viewing exam:', examId);
+  // Pagination handlers
+  const handlePageChange = (page: number): void => {
+    setPagination(prev => ({ ...prev, currentPage: page }));
   };
 
-  const handleEditExam = (examId: string) => {
-    // TODO: Navigate to exam edit page
+  const totalPages = Math.ceil(filteredExams.length / pagination.itemsPerPage);
+
+  // Action handlers
+  const handleEdit = (examId: string): void => {
     console.log('Editing exam:', examId);
+    // Navigation logic would go here
   };
 
-  const filteredExams = exams.filter(exam => {
-    const matchesSearch = exam.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         exam.subject.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesFilter = (!filterSubject || exam.subject === filterSubject) && (!filterTopic || exam.description?.toLowerCase().includes(filterTopic.toLowerCase()));
-    return matchesSearch && matchesFilter;
-  });
-
-  const subjects = [...new Set(exams.map(exam => exam.subject))];
-
-  const getDifficultyColor = (difficulty: string) => {
-    switch (difficulty) {
-      case 'easy': return 'text-green-600 bg-green-50 border-green-200';
-      case 'medium': return 'text-yellow-600 bg-yellow-50 border-yellow-200';
-      case 'hard': return 'text-red-600 bg-red-50 border-red-200';
-      default: return 'text-gray-600 bg-gray-50 border-gray-200';
+  const handleDelete = async (examId: string): Promise<void> => {
+    try {
+      const updatedExams = exams.filter(exam => exam.id !== examId);
+      setExams(updatedExams);
+      setPagination(prev => ({ ...prev, totalItems: updatedExams.length }));
+      setConfirmDeleteId(null);
+    } catch (error) {
+      console.error('Error deleting exam:', error);
     }
   };
 
-  const getDifficultyLabel = (difficulty: string) => {
-    switch (difficulty) {
-      case 'easy': return 'Easy';
-      case 'medium': return 'Medium';
-      case 'hard': return 'Hard';
-      default: return 'Unknown';
-    }
+  // Custom Select Component
+  const CustomSelect: React.FC<{
+    value: string;
+    onChange: (value: string) => void;
+    options: string[];
+    placeholder: string;
+    'aria-label': string;
+  }> = ({ value, onChange, options, placeholder, 'aria-label': ariaLabel }) => {
+    const [isOpen, setIsOpen] = useState(false);
+
+    return (
+      <div className="relative" role="combobox" aria-expanded={isOpen} aria-label={ariaLabel}>
+        <button
+          type="button"
+          onClick={() => setIsOpen(!isOpen)}
+          className="w-full px-4 py-2 text-left bg-white border border-gray-200 rounded-lg hover:border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+          aria-haspopup="listbox"
+        >
+          <div className="flex items-center justify-between">
+            <span className={`text-sm ${value ? 'text-gray-900' : 'text-gray-500'}`}>
+              {value || placeholder}
+            </span>
+            <ChevronDown size={16} className={`transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+          </div>
+        </button>
+        
+        {isOpen && (
+          <div className="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+            <button
+              type="button"
+              onClick={() => {
+                onChange('');
+                setIsOpen(false);
+              }}
+              className="w-full px-4 py-2 text-left text-sm text-gray-500 hover:bg-gray-50"
+            >
+              {placeholder}
+            </button>
+            {options.map((option) => (
+              <button
+                key={option}
+                type="button"
+                onClick={() => {
+                  onChange(option);
+                  setIsOpen(false);
+                }}
+                className="w-full px-4 py-2 text-left text-sm text-gray-900 hover:bg-gray-50"
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    );
   };
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center" role="status" aria-label="Loading exams">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto mb-4"></div>
           <p className="text-gray-600">Loading exams...</p>
         </div>
       </div>
@@ -123,116 +210,116 @@ const ExamsPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-white">
-      <main className="max-w-6xl mx-auto px-6 py-8">
-        <div className="flex items-center justify-between mb-6">
-          <h1 className="text-xl font-semibold text-gray-900">All Exams</h1>
-          <button
-            onClick={() => router.push('/dashboard/data-entry')}
-            className="px-4 py-2 rounded-full text-sm font-medium"
-            style={{ backgroundColor: '#5D1555', color: '#ffffff' }}
-          >
-            Create Exam
-          </button>
-        </div>
-        {/* Search and Filter */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 mb-8">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="relative">
-              <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
-              <input
-                type="text"
-                placeholder="Search exams..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pr-10 pl-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              />
-            </div>
-            
-            <div className="relative">
-              <Filter className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
-              <select
-                value={filterSubject}
-                onChange={(e) => setFilterSubject(e.target.value)}
-                className="w-full pr-10 pl-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none bg-white"
-              >
-                <option value="">All subjects</option>
-                {subjects.map(subject => (
-                  <option key={subject} value={subject}>{subject}</option>
-                ))}
-              </select>
-            </div>
+    <div className="min-h-screen bg-gray-50">
+ 
 
-            <div className="relative">
-              <Filter className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
-              <select
-                value={filterTopic}
-                onChange={(e) => setFilterTopic(e.target.value)}
-                className="w-full pr-10 pl-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none bg-white"
-              >
-                <option value="">Topic</option>
-                {['Grammar','Algebra','Geometry','Biology'].map(t => (
-                  <option key={t} value={t}>{t}</option>
-                ))}
-              </select>
-            </div>
-            
-            <div className="flex items-center text-sm text-gray-500">
-              {filteredExams.length} exams
-            </div>
-          </div>
-        </div>
-
-        {/* Exams table similar to provided image */}
-        {filteredExams.length === 0 ? (
-          <div className="bg-white rounded-xl p-12 shadow-sm border border-gray-100 text-center">
-            <h3 className="text-xl font-semibold text-gray-900 mb-2">No exams</h3>
-            <p className="text-gray-600 mb-6">Create your first exam</p>
-            <button
-              onClick={() => router.push('/dashboard/data-entry')}
-              className="px-6 py-3 rounded-lg transition-colors"
-              style={{ backgroundColor: '#5D1555', color: '#fff' }}
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-6 py-8" role="main">
+        {/* Page Header */}
+        <div className="mb-6 flex flex-col md:flex-row md:items-center md:justify-between">
+          <h2 className="text-2xl font-bold text-gray-900">Recently Added Exams</h2>
+          {/* Filters aligned with title */}
+          <div className="mt-4 md:mt-0 flex items-center gap-3" role="region" aria-label="Exam filters">
+            <select
+              value={filters.month}
+              onChange={(e) => handleFilterChange('month', e.target.value)}
+              className="appearance-none bg-white border border-gray-300 rounded-md py-2 pl-3 pr-8 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+              aria-label="Filter by month"
             >
-              Create first exam
-            </button>
+              <option value="">Month</option>
+              {uniqueMonths.map(m => (
+                <option key={m} value={m}>{m}</option>
+              ))}
+            </select>
+            <select
+              value={filters.grade}
+              onChange={(e) => handleFilterChange('grade', e.target.value)}
+              className="appearance-none bg-white border border-gray-300 rounded-md py-2 pl-3 pr-8 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+              aria-label="Filter by grade"
+            >
+              <option value="">Grade</option>
+              {uniqueGrades.map(g => (
+                <option key={g} value={g}>{g}</option>
+              ))}
+            </select>
+            <select
+              value={filters.subject}
+              onChange={(e) => handleFilterChange('subject', e.target.value)}
+              className="appearance-none bg-white border border-gray-300 rounded-md py-2 pl-3 pr-8 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+              aria-label="Filter by subject"
+            >
+              <option value="">Subjects</option>
+              {uniqueSubjects.map(s => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
           </div>
-        ) : (
-          <>
-          <div className="overflow-hidden rounded-2xl border border-gray-200">
-            <table className="min-w-full divide-y divide-gray-200">
+        </div>
+
+
+
+        
+
+        {/* Exams Table */}
+        <section className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden" aria-label="Exams list">
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-gray-200" role="table">
               <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Subject</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Grade</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Questions</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Difficulty</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                <tr role="row">
+                  <th scope="col" className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Subject
+                  </th>
+                  <th scope="col" className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Paper
+                  </th>
+                  <th scope="col" className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Grade
+                  </th>
+                  <th scope="col" className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Month
+                  </th>
+                  <th scope="col" className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Question Numbers
+                  </th>
+                  <th scope="col" className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Action
+                  </th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
-                {filteredExams
-                  .slice((currentPage-1)*pageSize, currentPage*pageSize)
-                  .map((exam) => (
-                  <tr key={exam.id}>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{exam.subject}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{exam.title}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">9</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{exam.totalQuestions}</td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full border ${getDifficultyColor(exam.difficulty)}`}>
-                        {getDifficultyLabel(exam.difficulty)}
-                      </span>
+                {paginatedExams.map((exam, index) => (
+                  <tr key={exam.id} role="row" className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900" role="cell">
+                      {exam.subject}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600" role="cell">
+                      {exam.paper}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900" role="cell">
+                      {exam.grade}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600" role="cell">
+                      {exam.month}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900" role="cell">
+                      {exam.questionNumbers}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm" role="cell">
                       <div className="flex items-center space-x-2">
-                        <button onClick={() => handleEditExam(exam.id)} className="p-2 rounded hover:bg-gray-100" title="Edit">
+                        <button
+                          onClick={() => handleEdit(exam.id)}
+                          className="p-2 text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
+                          title={`Edit ${exam.subject} ${exam.paper}`}
+                          aria-label={`Edit ${exam.subject} ${exam.paper}`}
+                        >
                           <Edit size={16} />
                         </button>
-                        <button onClick={() => handleViewExam(exam.id)} className="p-2 rounded hover:bg-gray-100" title="Preview">
-                          <Eye size={16} />
-                        </button>
-                        <button onClick={() => setConfirmId(exam.id)} className="p-2 rounded hover:bg-red-50 text-red-600" title="Delete">
+                        <button
+                          onClick={() => setConfirmDeleteId(exam.id)}
+                          className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                          title={`Delete ${exam.subject} ${exam.paper}`}
+                          aria-label={`Delete ${exam.subject} ${exam.paper}`}
+                        >
                           <Trash2 size={16} />
                         </button>
                       </div>
@@ -244,47 +331,122 @@ const ExamsPage = () => {
           </div>
 
           {/* Pagination */}
-          <div className="flex justify-end mt-4 space-x-2">
-            <button
-              disabled={currentPage === 1}
-              onClick={() => setCurrentPage(p => Math.max(1, p-1))}
-              className="px-3 py-2 border rounded disabled:opacity-50"
-            >
-              Prev
-            </button>
-            <button
-              disabled={currentPage * pageSize >= filteredExams.length}
-              onClick={() => setCurrentPage(p => p+1)}
-              className="px-3 py-2 border rounded disabled:opacity-50"
-            >
-              Next
-            </button>
-          </div>
-          </>
-        )}
-      </main>
-
-      {/* Delete confirmation modal */}
-      {confirmId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ background: 'rgba(0,0,0,0.3)' }}>
-          <div style={{ position: 'absolute', width: '600px', height: '440px', background: '#FFFFFF', borderRadius: '20px' }}>
-            <div style={{ position: 'absolute', left: '52px', top: '80px', width: '496px', height: '280px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '40px' }}>
-              <div style={{ width: '496px', height: '194px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px' }}>
-                <div style={{ width: '80px', height: '80px', background: '#FFEAEA', borderRadius: '100px', position: 'relative' }}>
-                  <div style={{ position: 'absolute', width: '40px', height: '40px', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', color: '#FF0000' }}>
-                    <Trash2 size={40} color="#FF0000" />
-                  </div>
+          {totalPages > 1 && (
+            <div className="bg-white px-4 py-3 border-t border-gray-200 sm:px-6" role="navigation" aria-label="Pagination">
+              <div className="flex items-center justify-between">
+                <div className="flex-1 flex justify-between sm:hidden">
+                  <button
+                    onClick={() => handlePageChange(Math.max(1, pagination.currentPage - 1))}
+                    disabled={pagination.currentPage === 1}
+                    className="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    Previous
+                  </button>
+                  <button
+                    onClick={() => handlePageChange(Math.min(totalPages, pagination.currentPage + 1))}
+                    disabled={pagination.currentPage === totalPages}
+                    className="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    Next
+                  </button>
                 </div>
-                <div style={{ width: '496px', height: '98px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
-                  <div style={{ fontFamily: 'Poppins', fontWeight: 600, fontSize: '28px', lineHeight: '42px', color: '#000', textAlign: 'center' }}>Delete Exam</div>
-                  <div style={{ width: '496px', height: '48px', fontFamily: 'Poppins', fontWeight: 400, fontSize: '16px', lineHeight: '24px', color: '#707070', textAlign: 'center' }}>
-                    Are you sure you want to delete this exam? This action cannot be undone, and all related data will be permanently removed
+                <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+                  <div>
+                    <p className="text-sm text-gray-700">
+                      Showing{' '}
+                      <span className="font-medium">
+                        {(pagination.currentPage - 1) * pagination.itemsPerPage + 1}
+                      </span>{' '}
+                      to{' '}
+                      <span className="font-medium">
+                        {Math.min(pagination.currentPage * pagination.itemsPerPage, filteredExams.length)}
+                      </span>{' '}
+                      of{' '}
+                      <span className="font-medium">{filteredExams.length}</span> results
+                    </p>
+                  </div>
+                  <div>
+                    <nav className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                      <button
+                        onClick={() => handlePageChange(Math.max(1, pagination.currentPage - 1))}
+                        disabled={pagination.currentPage === 1}
+                        className="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        <span className="sr-only">Previous</span>
+                        <ChevronLeft size={16} />
+                      </button>
+                      {[...Array(Math.min(5, totalPages))].map((_, index) => {
+                        const pageNumber = pagination.currentPage <= 3 
+                          ? index + 1 
+                          : Math.max(1, Math.min(totalPages - 4, pagination.currentPage - 2)) + index;
+                        
+                        if (pageNumber > totalPages) return null;
+                        
+                        return (
+                          <button
+                            key={pageNumber}
+                            onClick={() => handlePageChange(pageNumber)}
+                            className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium ${
+                              pagination.currentPage === pageNumber
+                                ? 'z-10 bg-purple-50 border-purple-500 text-purple-600'
+                                : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50'
+                            }`}
+                          >
+                            {pageNumber}
+                          </button>
+                        );
+                      })}
+                      <button
+                        onClick={() => handlePageChange(Math.min(totalPages, pagination.currentPage + 1))}
+                        disabled={pagination.currentPage === totalPages}
+                        className="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        <span className="sr-only">Next</span>
+                        <ChevronRight size={16} />
+                      </button>
+                    </nav>
                   </div>
                 </div>
               </div>
-              <div style={{ width: '302px', height: '46px', display: 'flex', alignItems: 'center', gap: '24px' }}>
-                <button onClick={() => setConfirmId(null)} style={{ width: '120px', height: '46px', background: '#E3E3E3', borderRadius: '10px', padding: '8px 24px' }}>Cancel</button>
-                <button onClick={() => { handleDeleteExam(confirmId); setConfirmId(null); }} style={{ width: '158px', height: '46px', background: '#FF0000', color: '#fff', borderRadius: '10px', padding: '8px 24px', fontWeight: 600 }}>Yes, Delete</button>
+            </div>
+          )}
+        </section>
+
+       
+      </main>
+
+    
+      {confirmDeleteId && (
+        <div 
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-modal-title"
+        >
+          <div className="bg-white rounded-2xl p-8 max-w-md w-full mx-4">
+            <div className="text-center">
+              <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Trash2 size={24} className="text-red-600" />
+              </div>
+              <h3 id="delete-modal-title" className="text-xl font-semibold text-gray-900 mb-2">
+                Delete Exam
+              </h3>
+              <p className="text-gray-600 mb-6">
+                Are you sure you want to delete this exam? This action cannot be undone, and all related data will be permanently removed.
+              </p>
+              <div className="flex space-x-4">
+                <button
+                  onClick={() => setConfirmDeleteId(null)}
+                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => handleDelete(confirmDeleteId)}
+                  className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+                >
+                  Yes, Delete
+                </button>
               </div>
             </div>
           </div>

@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import DashboardNav from '@/components/ui/DashboardNav';
+import SiteFooter from '@/components/ui/SiteFooter';
 
 // Export metadata for better SEO
 export const metadata: Metadata = {
@@ -18,6 +19,7 @@ export default function DashboardLayout({
       <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
         {children}
       </main>
+      <SiteFooter />
     </div>
   );
 }
