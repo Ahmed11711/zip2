@@ -4,6 +4,8 @@ import React, { useState, useMemo, useCallback } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { ChevronDown, Plus, Star, Edit, Trash2 } from 'lucide-react';
+// Import SweetAlert2 - make sure to install: npm install sweetalert2
+import Swal from 'sweetalert2';
 
 // Types
 interface Exam {
@@ -24,6 +26,59 @@ interface FilterState {
   topic: string;
   subject: string;
 }
+
+// SweetAlert2 helper functions
+const showAlert = {
+  success: (title: string, text?: string) => {
+    return Swal.fire({
+      icon: 'success',
+      title,
+      text,
+      confirmButtonColor: '#8B5CF6',
+      timer: 3000,
+      timerProgressBar: true,
+      showConfirmButton: false
+    });
+  },
+  error: (title: string, text?: string) => {
+    return Swal.fire({
+      icon: 'error',
+      title,
+      text,
+      confirmButtonColor: '#EF4444'
+    });
+  },
+  warning: (title: string, text?: string) => {
+    return Swal.fire({
+      icon: 'warning',
+      title,
+      text,
+      confirmButtonColor: '#F59E0B'
+    });
+  },
+  confirm: async (title: string, text?: string): Promise<boolean> => {
+    const result = await Swal.fire({
+      icon: 'question',
+      title,
+      text,
+      showCancelButton: true,
+      confirmButtonColor: '#EF4444',
+      cancelButtonColor: '#6B7280',
+      confirmButtonText: 'Yes, delete it!',
+      cancelButtonText: 'Cancel',
+      reverseButtons: true
+    });
+    return result.isConfirmed;
+  },
+  info: (title: string, text?: string) => {
+    return Swal.fire({
+      icon: 'info',
+      title,
+      text,
+      confirmButtonColor: '#8B5CF6'
+    });
+  }
+};
 
 // Constants
 const FILTER_OPTIONS = {
@@ -111,22 +166,25 @@ FilterSelect.displayName = 'FilterSelect';
 // Action Buttons Component
 const ExamActions = React.memo<{
   examId: string;
+  examSubject: string;
   onEdit: (id: string) => void;
-  onDelete: (id: string) => void;
-}>(({ examId, onEdit, onDelete }) => {
+  onDelete: (id: string, subject: string) => void;
+}>(({ examId, examSubject, onEdit, onDelete }) => {
   return (
     <div className="flex items-center gap-2">
       <button
         onClick={() => onEdit(examId)}
         className="w-10 h-10 bg-purple-50 hover:bg-purple-100 text-purple-600 rounded-md flex items-center justify-center transition-colors"
         aria-label="Edit exam"
+        title="Edit exam"
       >
         <Edit size={16} />
       </button>
       <button
-        onClick={() => onDelete(examId)}
+        onClick={() => onDelete(examId, examSubject)}
         className="w-10 h-10 bg-red-50 hover:bg-red-100 text-red-600 rounded-md flex items-center justify-center transition-colors"
         aria-label="Delete exam"
+        title="Delete exam"
       >
         <Trash2 size={16} />
       </button>
@@ -141,7 +199,7 @@ const ExamRow = React.memo<{
   exam: Exam;
   showCreatedAt?: boolean;
   onEdit: (id: string) => void;
-  onDelete: (id: string) => void;
+  onDelete: (id: string, subject: string) => void;
 }>(({ exam, showCreatedAt = false, onEdit, onDelete }) => {
   return (
     <div className="grid grid-cols-6 gap-4 px-8 py-4 hover:bg-gray-50 transition-colors">
@@ -152,7 +210,12 @@ const ExamRow = React.memo<{
        {exam.month}
       </div>
       <div className="text-sm text-gray-900">{exam.questionNumbers}</div>
-      <ExamActions examId={exam.id} onEdit={onEdit} onDelete={onDelete} />
+      <ExamActions 
+        examId={exam.id} 
+        examSubject={exam.subject}
+        onEdit={onEdit} 
+        onDelete={onDelete} 
+      />
     </div>
   );
 });
@@ -255,30 +318,71 @@ export default function DashboardNav() {
     subject: ''
   });
 
+  const [exams, setExams] = useState<Exam[]>(MOCK_EXAMS);
 
   const filteredExams = useMemo(() => {
-    return MOCK_EXAMS.filter(exam => {
+    return exams.filter(exam => {
       if (filters.month && exam.month !== filters.month) return false;
       if (filters.grade && exam.grade.toString() !== filters.grade) return false;
       if (filters.subject && exam.subject !== filters.subject) return false;
       if (filters.topic && !exam.subject.toLowerCase().includes(filters.topic.toLowerCase())) return false;
       return true;
     });
-  }, [filters]);
-
+  }, [filters, exams]);
 
   const handleFilterChange = useCallback((key: keyof FilterState, value: string) => {
     setFilters(prev => ({ ...prev, [key]: value }));
   }, []);
 
-  const handleEdit = useCallback((examId: string) => {
-    console.log('Editing exam:', examId);
-  
-  }, []);
+  const handleEdit = useCallback(async (examId: string) => {
+    const exam = exams.find(e => e.id === examId);
+    if (exam) {
+      await showAlert.info(
+        'Edit Exam', 
+        `Editing ${exam.subject} - ${exam.paper} for Grade ${exam.grade}`
+      );
+      
 
-  const handleDelete = useCallback((examId: string) => {
-    console.log('Deleting exam:', examId);
+      console.log('Editing exam:', examId);
+    }
+  }, [exams]);
 
+  const handleDelete = useCallback(async (examId: string, subject: string) => {
+    try {
+      const confirmed = await showAlert.confirm(
+        'Delete Exam?', 
+        `Are you sure you want to delete this ${subject} exam? This action cannot be undone, and all related data will be permanently removed.`
+      );
+      
+      if (confirmed) {
+        Swal.fire({
+          title: 'Deleting...',
+          text: 'Please wait while we delete the exam.',
+          allowOutsideClick: false,
+          didOpen: () => {
+            Swal.showLoading();
+          }
+        });
+
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        
+        setExams(prevExams => prevExams.filter(exam => exam.id !== examId));
+        
+        await showAlert.success(
+          'Deleted!', 
+          `The ${subject} exam has been successfully deleted.`
+        );
+        
+        console.log('Exam deleted successfully:', examId);
+      }
+    } catch (error) {
+      await showAlert.error(
+        'Delete Failed', 
+        'There was an error deleting the exam. Please try again.'
+      );
+      
+      console.error('Error deleting exam:', error);
+    }
   }, []);
 
   if (!isExamsPage && !isPastExamsPage) {
@@ -290,13 +394,8 @@ export default function DashboardNav() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Navigation Header */}
-  
-
-      {/* Main Content */}
-      <main className="max-w-6xl mx-auto px-6 py-8">
+        <main className="max-w-6xl mx-auto px-6 py-8">
         <div className="bg-white rounded-3xl shadow-sm border border-gray-200 overflow-hidden">
-          {/* Header */}
           <div className="px-8 py-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <h2 className="text-2xl font-bold text-gray-900">{pageTitle}</h2>
             <FilterBar filters={filters} onFilterChange={handleFilterChange} />
@@ -305,7 +404,7 @@ export default function DashboardNav() {
           {/* Table Headers */}
           <div className="border-t border-gray-200">
             <div className="bg-gray-50 px-8 py-4">
-              <div className="grid grid-cols-6 gap-4 text-xs font-medium text-gray-500  tracking-wider">
+              <div className="grid grid-cols-6 gap-4 text-xs font-medium text-gray-500 tracking-wider">
                 <div>Subject</div>
                 <div>Paper</div>
                 <div>Grade</div>
