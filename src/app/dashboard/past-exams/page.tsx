@@ -255,7 +255,7 @@ export default function DashboardNav() {
     subject: ''
   });
 
-  // Optimized filter function
+
   const filteredExams = useMemo(() => {
     return MOCK_EXAMS.filter(exam => {
       if (filters.month && exam.month !== filters.month) return false;
@@ -266,19 +266,19 @@ export default function DashboardNav() {
     });
   }, [filters]);
 
-  // Optimized handlers
+
   const handleFilterChange = useCallback((key: keyof FilterState, value: string) => {
     setFilters(prev => ({ ...prev, [key]: value }));
   }, []);
 
   const handleEdit = useCallback((examId: string) => {
     console.log('Editing exam:', examId);
-    // Add your edit logic here
+  
   }, []);
 
   const handleDelete = useCallback((examId: string) => {
     console.log('Deleting exam:', examId);
-    // Add your delete logic here
+
   }, []);
 
   if (!isExamsPage && !isPastExamsPage) {
@@ -305,7 +305,7 @@ export default function DashboardNav() {
           {/* Table Headers */}
           <div className="border-t border-gray-200">
             <div className="bg-gray-50 px-8 py-4">
-              <div className="grid grid-cols-6 gap-4 text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <div className="grid grid-cols-6 gap-4 text-xs font-medium text-gray-500  tracking-wider">
                 <div>Subject</div>
                 <div>Paper</div>
                 <div>Grade</div>
