@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useCallback } from 'react';
+import Swal from 'sweetalert2';
 import {
   Plus,
   FileText,
@@ -48,7 +49,7 @@ const ExamCreator = () => {
   const [topics, setTopics] = useState<string[]>([]);
   const [selectedTopic, setSelectedTopic] = useState<string>('');
 
-  // Initialize with 4 default question cards - all expanded
+  // Initialize with 4 default question cards 
   const [questions, setQuestions] = useState<Question[]>([
     {
       id: 1,
@@ -233,14 +234,14 @@ const ExamCreator = () => {
       // Update permission state to denied
       setPermissionStates(prev => ({ ...prev, [permissionKey]: 'denied' }));
 
-      // Show user-friendly error message
+      // Show user-friendly error message using sweetalert2
       if (error instanceof Error) {
-        if (error.name === 'NotAllowedError') {
-          alert('Microphone access denied. Please allow microphone permissions in your browser settings and try again.');
-        } else if (error.name === 'NotFoundError') {
-          alert('No microphone found. Please check that a microphone is connected to your device.');
+        if ((error as any).name === 'NotAllowedError') {
+          await Swal.fire({ icon: 'error', title: 'Microphone access denied', text: 'Please allow microphone permissions and try again.' });
+        } else if ((error as any).name === 'NotFoundError') {
+          await Swal.fire({ icon: 'error', title: 'No microphone found', text: 'Please connect a microphone and try again.' });
         } else {
-          alert('Could not access microphone. Please check your browser settings and permissions.');
+          await Swal.fire({ icon: 'error', title: 'Microphone error', text: 'Could not access microphone. Check browser permissions.' });
         }
       }
     }
@@ -287,6 +288,31 @@ const ExamCreator = () => {
     setLoading(true);
 
     try {
+      // Basic validation
+      if (!examData.subject || !examData.grade) {
+        setLoading(false);
+        await Swal.fire({ icon: 'warning', title: 'Missing info', text: 'Please select Subject and Grade.' });
+        return;
+      }
+
+      if (examData.creationMethod === 'upload') {
+        if (!examData.uploadedFile) {
+          setLoading(false);
+          await Swal.fire({ icon: 'info', title: 'No file selected', text: 'Please choose a file to upload.' });
+          return;
+        }
+      } else {
+        const hasAtLeastOneQuestion = questions.some(q => (
+          (q.type === 'Listening' && (q.questionAudio || q.modelAnswerAudio)) ||
+          (q.type !== 'Listening' && q.question.trim().length > 0)
+        ));
+        if (!hasAtLeastOneQuestion) {
+          setLoading(false);
+          await Swal.fire({ icon: 'warning', title: 'Add questions', text: 'Please add at least one question before uploading.' });
+          return;
+        }
+      }
+
       if (examData.creationMethod === 'upload' && examData.uploadedFile) {
 
         console.log('TODO: Upload file to server:', examData.uploadedFile.name);
@@ -302,13 +328,14 @@ const ExamCreator = () => {
       }
 
       // Simulate upload
-      setTimeout(() => {
+      setTimeout(async () => {
         setLoading(false);
-        alert('Exam uploaded successfully!');
-      }, 2000);
+        await Swal.fire({ icon: 'success', title: 'Upload successful', timer: 1500, showConfirmButton: false });
+      }, 1000);
     } catch (error) {
       console.error('Upload error:', error);
       setLoading(false);
+      await Swal.fire({ icon: 'error', title: 'Upload failed', text: 'Please try again.' });
     }
   }, [examData, questions]);
 
@@ -532,6 +559,15 @@ const ExamCreator = () => {
 
   return (
     <div className="min-h-screen bg-gray-50" dir="ltr">
+      <div className="max-w-6xl mx-auto px-6 pt-6">
+        <button
+          onClick={() => window.history.back()}
+          className="text-sm text-gray-600 hover:text-gray-900"
+          aria-label="Go back"
+        >
+          ← Back
+        </button>
+      </div>
       <main className="max-w-6xl mx-auto px-6 py-8">
         {/* Main Container */}
         <div className="w-full bg-white rounded-[40px] p-8 relative" style={{ maxWidth: '1200px', margin: '0 auto' }}>
@@ -708,7 +744,7 @@ const ExamCreator = () => {
                   style={{
                     borderColor: '#5D1555',
                     color: '#5D1555',
-                    width: '240px',
+                    width: '200px',
                     height: '56px'
                   }}
                 >
@@ -724,8 +760,19 @@ const ExamCreator = () => {
             <button
               onClick={handleUploadExam}
               disabled={loading}
-              className="px-8 py-4 text-white rounded-xl transition-colors flex items-center text-lg font-medium"
-              style={{ backgroundColor: '#5D1555' }}
+              className="transition-colors flex items-center justify-center"
+              style={{
+                background: '#5D1555',
+                borderRadius: '20px',
+                width: '1136px',
+                height: '64px',
+                padding: '10px 120px',
+                color: '#FFFFFF',
+                fontFamily: 'Poppins',
+                fontWeight: 500 as any,
+                fontSize: '20px',
+                lineHeight: '30px'
+              }}
             >
               {loading ? (
                 <>

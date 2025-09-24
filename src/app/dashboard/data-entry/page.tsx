@@ -1,4 +1,4 @@
-// src/app/dashboard/data-entry/page.tsx - Main Data Entry Page
+// src/app/dashboard/data-entry/page.tsx Data Entry Page
 
 import { Metadata } from 'next';
 import DataEntryClient from './DataEntryClient';
@@ -34,11 +34,11 @@ export const metadata = {
   },
 };
 
-// Server Component (for SEO and initial load performance)
+//  (for SEO and initial load performance)
 export default function DataEntryPage() {
   return (
     <>
-      {/* JSON-LD Schema for SEO */}
+    
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -70,3 +70,17 @@ export default function DataEntryPage() {
     </>
   );
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
