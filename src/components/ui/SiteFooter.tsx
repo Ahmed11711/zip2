@@ -5,20 +5,17 @@ export default function SiteFooter() {
   return (
     <footer className="w-full" style={{ background: '#FFFFFF' }}>
       <div
-        className="mx-auto"
+        className="w-full"
         style={{
-          width: '100%',
-          maxWidth: '1200px',
           height: '375px',
           display: 'flex',
           flexDirection: 'column',
-          alignItems: 'center',
           gap: '24px',
-          padding: '0 20px', // علشان مايلزقش المحتوى في الأطراف
+          padding: '0 20px',
         }}
       >
         {/* Top row */}
-        <div className="w-full flex items-center justify-between" style={{ height: '100px' }}>
+        <div className="w-full flex items-center justify-between" style={{ height: '100px', padding: '0 20px' }}>
           <div style={{ width: '100px', height: '100px' }}>
             <div
               className="w-24 h-24 rounded-full"
@@ -39,7 +36,7 @@ export default function SiteFooter() {
           </div>
 
           {/* Social Icons */}
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-6" style={{ paddingRight: '20px' }}>
             {[Facebook, Youtube, Linkedin, Instagram].map((Icon, i) => (
               <Link
                 key={i}
@@ -55,7 +52,7 @@ export default function SiteFooter() {
         <div className="w-full" style={{ borderTop: '0.7px solid #D9D9D9' }} />
 
         {/* Columns */}
-        <div className="w-full flex justify-between" style={{ height: '227px' }}>
+        <div className="w-full flex justify-between" style={{ height: '227px', padding: '0 20px' }}>
           {/* Accounts */}
           <div className="flex flex-col gap-4 w-[202px]">
             <span style={{ color: '#6B4D67', fontSize: '18px' }}>Accounts</span>
@@ -87,7 +84,7 @@ export default function SiteFooter() {
           </div>
 
           {/* Contact Us */}
-          <div className="flex flex-col gap-4 w-[249px]">
+          <div className="flex flex-col gap-4 w-[249px]" style={{ paddingRight: '20px' }}>
             <span style={{ color: '#6B4D67', fontSize: '18px' }}>Contact US</span>
             <div className="flex items-center gap-2">
               <div className="w-6 h-6 rounded-full" style={{ background: '#5D1555' }} />

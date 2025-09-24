@@ -744,7 +744,7 @@ const ExamCreator = () => {
                   style={{
                     borderColor: '#5D1555',
                     color: '#5D1555',
-                    width: '240px',
+                    width: '200px',
                     height: '56px'
                   }}
                 >
