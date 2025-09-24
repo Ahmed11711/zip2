@@ -25,7 +25,6 @@ interface FilterState {
   subject: string;
 }
 
-// Import SweetAlert2 - make sure to install: npm install sweetalert2
 import Swal from 'sweetalert2';
 
 const showAlert = {
