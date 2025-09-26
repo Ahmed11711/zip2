@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+// import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 
 interface DashboardCard {
@@ -101,7 +101,7 @@ export default function Dashboard() {
 
   // For demo purposes, allow switching between roles
   const handleRoleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setUserRole(e.target.value as any);
+    setUserRole(e.target.value as 'teacher' | 'student' | 'admin' | 'data-entry');
   };
 
   return (

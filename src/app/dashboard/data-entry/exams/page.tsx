@@ -3,7 +3,7 @@
 import React, { useState, useMemo, useCallback } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { ChevronDown, Plus, Star, Edit, Trash2 } from 'lucide-react';
+import { ChevronDown, Edit, Trash2 } from 'lucide-react';
 
 // Types
 interface Exam {
@@ -25,8 +25,8 @@ interface FilterState {
   subject: string;
 }
 
-// Import SweetAlert2 - make sure to install: npm install sweetalert2
 import Swal from 'sweetalert2';
+import { useFetchExams, useDeleteExam } from '@/hooks/useExams';
 
 const showAlert = {
   success: (title: string, text?: string) => {
@@ -88,15 +88,7 @@ const FILTER_OPTIONS = {
   topics: ['Algebra', 'Geometry', 'Physics', 'Chemistry', 'Literature', 'Grammar']
 };
 
-const MOCK_EXAMS: Exam[] = [
-  { id: '1', subject: 'Math', paper: 'Paper 1', grade: 8, month: 'Sep', questionNumbers: 20, createdAt: '2024-09-01', status: 'active', difficulty: 'medium' },
-  { id: '2', subject: 'History', paper: 'Paper 1', grade: 7, month: 'Sep', questionNumbers: 15, createdAt: '2024-09-02', status: 'active', difficulty: 'easy' },
-  { id: '3', subject: 'Science', paper: 'Paper 3', grade: 6, month: 'Sep', questionNumbers: 14, createdAt: '2024-09-03', status: 'active', difficulty: 'hard' },
-  { id: '4', subject: 'English', paper: 'Paper 4', grade: 5, month: 'Sep', questionNumbers: 25, createdAt: '2024-09-04', status: 'active', difficulty: 'medium' },
-  { id: '5', subject: 'Math', paper: 'Paper 5', grade: 4, month: 'Sep', questionNumbers: 30, createdAt: '2024-09-05', status: 'active', difficulty: 'easy' },
-];
-
-// Optimized Filter Component
+// Data from API
 const FilterSelect = React.memo<{
   value: string;
   onChange: (value: string) => void;
@@ -163,7 +155,6 @@ const FilterSelect = React.memo<{
 
 FilterSelect.displayName = 'FilterSelect';
 
-// Action Buttons Component
 const ExamActions = React.memo<{
   examId: string;
   examSubject: string;
@@ -222,7 +213,6 @@ const ExamRow = React.memo<{
 
 ExamRow.displayName = 'ExamRow';
 
-// Filter Bar Component
 const FilterBar = React.memo<{
   filters: FilterState;
   onFilterChange: (key: keyof FilterState, value: string) => void;
@@ -318,18 +308,41 @@ export default function DashboardNav() {
     subject: ''
   });
 
-  const [exams, setExams] = useState<Exam[]>(MOCK_EXAMS);
+  const [page, setPage] = useState<number>(1);
+  const pageSize = 10;
+  const [refreshIndex, setRefreshIndex] = useState<number>(0);
 
-  // Optimized filter function
-  const filteredExams = useMemo(() => {
-    return exams.filter(exam => {
-      if (filters.month && exam.month !== filters.month) return false;
-      if (filters.grade && exam.grade.toString() !== filters.grade) return false;
-      if (filters.subject && exam.subject !== filters.subject) return false;
-      if (filters.topic && !exam.subject.toLowerCase().includes(filters.topic.toLowerCase())) return false;
-      return true;
+  const queryParams = useMemo(() => {
+    const params: Record<string, unknown> = { page, page_size: pageSize };
+    if (filters.subject) params.subject = filters.subject;
+    if (filters.grade) params.grade = filters.grade;
+    if (filters.topic) params.topic = filters.topic;
+    if (filters.month) params.month = filters.month;
+    params._r = refreshIndex;
+    return params;
+  }, [page, pageSize, filters, refreshIndex]);
+
+  const { data, loading, error } = useFetchExams(queryParams);
+  const { mutate: deleteExamApi } = useDeleteExam();
+
+  const apiExams: Exam[] = useMemo(() => {
+    const results = (data?.results || []) as Array<{ id: string | number; subject?: string; title?: string; paper?: string; grade?: number | string; date?: string; questionCount?: number; question_numbers?: number; createdAt?: string; created_at?: string; status?: string; difficulty?: string }>;
+    return results.map((it) => {
+      const d = it.date ? new Date(it.date) : undefined;
+      const month = d ? FILTER_OPTIONS.months[d.getMonth()] : '';
+      return {
+        id: String(it.id),
+        subject: it.subject || it.title || '',
+        paper: it.paper || '',
+        grade: typeof it.grade === 'number' ? it.grade : Number(it.grade ?? 0),
+        month,
+        questionNumbers: it.questionCount ?? it.question_numbers ?? 0,
+        createdAt: it.createdAt || it.created_at || '',
+        status: it.status || 'active',
+        difficulty: it.difficulty || 'medium'
+      } as Exam;
     });
-  }, [filters, exams]);
+  }, [data]);
 
   // Optimized handlers
   const handleFilterChange = useCallback((key: keyof FilterState, value: string) => {
@@ -337,16 +350,8 @@ export default function DashboardNav() {
   }, []);
 
   const handleEdit = useCallback((examId: string) => {
-    const exam = exams.find(e => e.id === examId);
-    if (exam) {
-      showAlert.info(
-        'Edit Exam', 
-        `Editing ${exam.subject} - ${exam.paper} for Grade ${exam.grade}`
-      );
-      
-      console.log('Editing exam:', examId);
-    }
-  }, [exams]);
+    showAlert.info('Edit Exam', `Editing exam ${examId}`);
+  }, []);
 
   const handleDelete = useCallback(async (examId: string, subject: string) => {
     try {
@@ -365,10 +370,8 @@ export default function DashboardNav() {
           }
         });
 
-        // Simulate API call delay
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        
-        setExams(prevExams => prevExams.filter(exam => exam.id !== examId));
+        await deleteExamApi(examId);
+        setRefreshIndex((x) => x + 1);
         
         await showAlert.success(
           'Deleted!', 
@@ -385,7 +388,8 @@ export default function DashboardNav() {
       
       console.error('Error deleting exam:', error);
     }
-  }, []);
+  }, [deleteExamApi]);
+
 
   if (!isExamsPage && !isPastExamsPage) {
     return null;
@@ -419,8 +423,15 @@ export default function DashboardNav() {
 
           {/* Table Body */}
           <div className="divide-y divide-gray-200">
-            {filteredExams.length > 0 ? (
-              filteredExams.map((exam) => (
+            {loading ? (
+              <div className="px-8 py-12 text-center"><div className="text-gray-500">Loading exams...</div></div>
+            ) : error ? (
+              <div className="px-8 py-12 text-center">
+                <div className="text-red-500 mb-2">{error}</div>
+                <button onClick={() => setRefreshIndex((x) => x + 1)} className="text-sm text-purple-600 hover:underline">Retry</button>
+              </div>
+            ) : apiExams.length > 0 ? (
+              apiExams.map((exam) => (
                 <ExamRow
                   key={exam.id}
                   exam={exam}
@@ -435,6 +446,13 @@ export default function DashboardNav() {
                 <div className="text-sm text-gray-500">Try adjusting your filter criteria</div>
               </div>
             )}
+          </div>
+
+          <div className="px-8 py-4 border-t border-gray-100 flex items-center justify-end">
+            <div className="flex items-center gap-2">
+              <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={loading || page <= 1} className={`px-3 py-1.5 rounded-md text-sm border ${loading || page <= 1 ? 'text-gray-300 border-gray-200' : 'text-gray-700 border-gray-300 hover:bg-gray-50'}`}>Previous</button>
+              <button onClick={() => setPage((p) => p + 1)} disabled={loading || (!data?.next && (data?.count ? page >= Math.ceil((data.count || 0) / pageSize) : false))} className={`px-3 py-1.5 rounded-md text-sm border ${loading || (!data?.next && (data?.count ? page >= Math.ceil((data.count || 0) / pageSize) : false)) ? 'text-gray-300 border-gray-200' : 'text-gray-700 border-gray-300 hover:bg-gray-50'}`}>Next</button>
+            </div>
           </div>
         </div>
       </main>

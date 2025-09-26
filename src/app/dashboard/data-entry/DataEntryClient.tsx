@@ -1,12 +1,11 @@
 'use client';
 
 import React, { useState, useCallback } from 'react';
+import { useLookups } from '@/hooks/useLookups';
 import Swal from 'sweetalert2';
 import {
   Plus,
   FileText,
-  Edit,
-  BarChart3,
   Mic,
   Upload,
   X,
@@ -15,6 +14,11 @@ import {
   Loader2,
   ChevronDown
 } from 'lucide-react';
+import { useUploadFile } from '@/hooks/useUploads';
+import { useCreateExam } from '@/hooks/useExams';
+import type { ExamCreate } from '@/services/exams';
+import { useCreateQuestion } from '@/hooks/useQuestions';
+import { useCreateAnswer } from '@/hooks/useAnswers';
 
 // Type definitions
 interface ExamData {
@@ -39,12 +43,17 @@ interface Question {
 
 const ExamCreator = () => {
   const [examData, setExamData] = useState<ExamData>({
-    subject: 'Math',
-    grade: 'Grade 9',
+    subject: '1',
+    grade: '1',
     creationMethod: 'manual',
     duration: 60,
     uploadedFile: null
   });
+  // Dynamic lookups
+  const { subjects: subjectsLookup, grades: gradesLookup, questions: questionsLookup } = useLookups();
+  const subjectOptions = subjectsLookup.map(s => ({ id: s.id, label: s.name || s.title || `Subject ${s.id}` }));
+  const gradeOptions = gradesLookup.map(g => ({ id: g.id, label: g.name }));
+  const questionOptions = questionsLookup; // {id,label}
 
   const [topics, setTopics] = useState<string[]>([]);
   const [selectedTopic, setSelectedTopic] = useState<string>('');
@@ -94,6 +103,10 @@ const ExamCreator = () => {
   ]);
 
   const [loading, setLoading] = useState(false);
+  const { mutate: uploadFile } = useUploadFile('/api/uploads/files/');
+  const { mutate: createExam } = useCreateExam();
+  const { mutate: createQuestion } = useCreateQuestion();
+  const { mutate: createAnswer } = useCreateAnswer();
   const [recording, setRecording] = useState<{
     questionId: number | null;
     type: 'question' | 'modelAnswer' | null;
@@ -236,9 +249,10 @@ const ExamCreator = () => {
 
       // Show user-friendly error message using sweetalert2
       if (error instanceof Error) {
-        if ((error as any).name === 'NotAllowedError') {
+        const errName = (error as { name?: string }).name;
+        if (errName === 'NotAllowedError') {
           await Swal.fire({ icon: 'error', title: 'Microphone access denied', text: 'Please allow microphone permissions and try again.' });
-        } else if ((error as any).name === 'NotFoundError') {
+        } else if (errName === 'NotFoundError') {
           await Swal.fire({ icon: 'error', title: 'No microphone found', text: 'Please connect a microphone and try again.' });
         } else {
           await Swal.fire({ icon: 'error', title: 'Microphone error', text: 'Could not access microphone. Check browser permissions.' });
@@ -313,31 +327,72 @@ const ExamCreator = () => {
         }
       }
 
-      if (examData.creationMethod === 'upload' && examData.uploadedFile) {
-
-        console.log('TODO: Upload file to server:', examData.uploadedFile.name);
-      } else {
-        // Manual exam creation
-        const examPayload = {
-          ...examData,
-          questions: questions.filter(q => q.question.trim() || q.type),
-        };
-
-
-        console.log('TODO: Save manual exam:', examPayload);
+      // Additional validations per question type
+      // Validate the existing UI produces items via current question cards (repurpose first four demo cards as items)
+      const derivedItems = questions
+        .filter(q => (q.type === 'Listening' && (q.questionAudio || q.modelAnswerAudio)) || (q.type !== 'Listening' && q.question.trim().length > 0))
+        .map((q, idx) => ({
+          question: 0, // Must be replaced by a real question id selected elsewhere; fallback to 0
+          order: idx + 1,
+          points: '10.00',
+          section: q.type
+        }));
+      if (derivedItems.length === 0) {
+        setLoading(false);
+        await Swal.fire({ icon: 'warning', title: 'Items missing', text: 'Please add question content, and select questions when available.' });
+        return;
+      }
+      for (const q of questions) {
+        if (q.type !== 'Listening' && !q.question.trim()) {
+          setLoading(false);
+          await Swal.fire({ icon: 'warning', title: 'Question missing', text: 'All non-listening questions require text.' });
+          return;
+        }
+        if (q.type === 'MCQ') {
+          const opts = q.options || [];
+          const hasTwo = opts.filter((o) => (o || '').trim().length > 0).length >= 2;
+          const hasCorrect = (q.correctAnswer || '').trim().length > 0;
+          if (!hasTwo || !hasCorrect) {
+            setLoading(false);
+            await Swal.fire({ icon: 'warning', title: 'MCQ validation', text: 'MCQ needs at least 2 options and a correct answer.' });
+            return;
+          }
+        }
       }
 
-      // Simulate upload
-      setTimeout(async () => {
-        setLoading(false);
-        await Swal.fire({ icon: 'success', title: 'Upload successful', timer: 1500, showConfirmButton: false });
-      }, 1000);
+      // Build ExamCreate payload using items builder (existing question ids required by backend)
+      const items = derivedItems;
+
+      const payload = {
+        subject: Number(String(examData.subject).replace(/\D/g, '')) || 0,
+        grade: Number(String(examData.grade).replace(/\D/g, '')) || 0,
+        title: `${subjectOptions.find(s => String(s.id) === String(examData.subject))?.label || 'Exam'}`,
+        paper_label: examData.creationMethod === 'upload' ? 'Uploaded' : 'Manual',
+        year: new Date().getFullYear(),
+        month: new Date().toLocaleString('en-US', { month: 'long' }),
+        is_active: true,
+        meta: JSON.stringify({
+          subject: examData.subject,
+          grade: examData.grade,
+          creationMethod: examData.creationMethod,
+          duration: examData.duration,
+          topic: selectedTopic
+        }),
+        items
+      };
+
+      await createExam(payload as ExamCreate);
+      setLoading(false);
+      await Swal.fire({ icon: 'success', title: 'Exam created', timer: 1800, showConfirmButton: false });
+      return;
     } catch (error) {
       console.error('Upload error:', error);
       setLoading(false);
-      await Swal.fire({ icon: 'error', title: 'Upload failed', text: 'Please try again.' });
+      const err = error as { message?: string; details?: unknown; status?: number };
+      const details = err?.details ? `\nDetails: ${(() => { try { return JSON.stringify(err.details); } catch { return String(err.details); } })()}` : '';
+      await Swal.fire({ icon: 'error', title: 'Create exam failed', text: `${err?.message || 'Please try again.'}${details}` });
     }
-  }, [examData, questions]);
+  }, [createExam, examData, questions, selectedTopic]);
 
   // Voice Recording Component with improved permission handling
   const VoiceRecorder = ({ questionId, type, audioBlob }: {
@@ -472,10 +527,19 @@ const ExamCreator = () => {
             {/* Special handling for different question types */}
             {question.type === 'Graph' ? (
               <div className="w-full bg-white rounded-[20px] p-4 mb-3" style={{ minHeight: '120px' }}>
-                <div className="flex items-center justify-center h-24">
-                  <div className="w-32 h-20 bg-gray-200 rounded flex items-center justify-center">
-                    <BarChart3 className="text-gray-400" size={32} />
-                  </div>
+                <div className="flex flex-col items-start gap-3">
+                  <div className="text-sm text-gray-700">Upload reference/answer image</div>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0] || null;
+                      setQuestions(prev => prev.map(q => q.id === question.id ? { ...q, imageFile: file } : q));
+                    }}
+                  />
+                  {question.imageFile && (
+                    <div className="text-sm text-green-700">Selected: {question.imageFile.name}</div>
+                  )}
                 </div>
               </div>
             ) : question.type === 'Listening' ? (
@@ -591,9 +655,13 @@ const ExamCreator = () => {
                       fontSize: '18px'
                     }}
                   >
-                    {subjects.map(subject => (
-                      <option key={subject} value={subject}>{subject}</option>
-                    ))}
+                    {subjectOptions.length > 0 ? (
+                      subjectOptions.map(opt => (
+                        <option key={opt.id} value={String(opt.id)}>{opt.label}</option>
+                      ))
+                    ) : (
+                      <option value={examData.subject}>Loading…</option>
+                    )}
                   </select>
                   <ChevronDown
                     className="absolute right-6 top-1/2 transform -translate-y-1/2 pointer-events-none"
@@ -645,9 +713,13 @@ const ExamCreator = () => {
                       fontSize: '18px'
                     }}
                   >
-                    {grades.map(grade => (
-                      <option key={grade} value={grade}>{grade}</option>
-                    ))}
+                    {gradeOptions.length > 0 ? (
+                      gradeOptions.map(opt => (
+                        <option key={opt.id} value={String(opt.id)}>{opt.label}</option>
+                      ))
+                    ) : (
+                      <option value={examData.grade}>Loading…</option>
+                    )}
                   </select>
                   <ChevronDown
                     className="absolute right-6 top-1/2 transform -translate-y-1/2 pointer-events-none"
@@ -730,6 +802,8 @@ const ExamCreator = () => {
           {/* Manual Creation - Question Cards */}
           {examData.creationMethod === 'manual' && (
             <div className="space-y-8">
+              {/* Exam Items Builder removed per request */}
+
               {questions.map((question, index) => (
                 <div key={question.id}>
                   {renderQuestionCard(question, index)}
@@ -769,7 +843,7 @@ const ExamCreator = () => {
                 padding: '10px 120px',
                 color: '#FFFFFF',
                 fontFamily: 'Poppins',
-                fontWeight: 500 as any,
+                fontWeight: 500 as const,
                 fontSize: '20px',
                 lineHeight: '30px'
               }}

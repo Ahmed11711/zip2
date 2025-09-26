@@ -1,12 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-// ==========================================
-// API ROUTES FOR EXAMS MANAGEMENT
-// ==========================================
-// This file contains placeholder API routes for exam management
-// Replace these with actual database operations when ready
-
-// GET /api/exams - Get all exams
 export async function GET(request: NextRequest) {
   try {
     // TODO: Replace with actual database query
