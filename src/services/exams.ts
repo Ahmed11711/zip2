@@ -49,34 +49,8 @@ export interface NewQuestionCreate {
   solution: ExamSolutionCreate;
 }
 
-export interface ExamOptionCreate {
-  text: string;
-  value: string;
-  is_correct: boolean;
-  explanation: string;
-  order: number;
-}
-
-export interface ExamSolutionCreate {
-  question: number;
-  rubric: string;
-  givens: string;
-  is_published: boolean;
-}
-
-export interface NewQuestionCreate {
-  qtype: string;
-  text: string;
-  order: number;
-  max_score: string;
-  max_canvas_width: number;
-  max_canvas_height: number;
-  options: ExamOptionCreate[];
-  solution: ExamSolutionCreate;
-}
 
 export interface ExamQuestionCreate {
-  question: number;
   new_question: NewQuestionCreate;
   order: number;
   points: string;

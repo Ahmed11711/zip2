@@ -17,6 +17,7 @@ import {
 // import { useUploadFile } from '@/hooks/useUploads'; // unused
 import { useCreateExam } from '@/hooks/useExams';
 import type { ExamCreate } from '@/services/exams';
+import RubricSteps from '@/components/RubricSteps';
 // import { useCreateQuestion } from '@/hooks/useQuestions'; // unused
 // import { useCreateAnswer } from '@/hooks/useAnswers'; // unused
 
@@ -29,6 +30,17 @@ interface ExamData {
   uploadedFile?: File | null;
 }
 
+interface RubricStep {
+  id: number;
+  label: string;
+  description: string;
+  rule: {
+    type: string;
+    value: string;
+  };
+  points: number;
+}
+
 interface Question {
   id: number;
   type: string;
@@ -39,6 +51,7 @@ interface Question {
   questionAudio?: Blob | null;
   modelAnswerAudio?: Blob | null;
   imageFile?: File | null;
+  rubricSteps: RubricStep[];
 }
 
 const ExamCreator = () => {
@@ -68,7 +81,8 @@ const ExamCreator = () => {
       correctAnswer: '',
       modelAnswer: '225',
       questionAudio: null,
-      modelAnswerAudio: null
+      modelAnswerAudio: null,
+      rubricSteps: []
     },
     {
       id: 2,
@@ -78,7 +92,30 @@ const ExamCreator = () => {
       correctAnswer: '',
       modelAnswer: 'To find the perimeter of a rectangle, I add all the sides together. A rectangle has two lengths and two widths. So, I calculate 8 + 5 + 8 + 5 = 26. The perimeter is 26 cm',
       questionAudio: null,
-      modelAnswerAudio: null
+      modelAnswerAudio: null,
+      rubricSteps: [
+        { 
+          id: 1, 
+          label: 'Step 1: Identify Dimensions', 
+          description: 'Student correctly identifies the length (8 cm) and width (5 cm) of the rectangle.',
+          rule: { type: 'check', value: 'length, width' },
+          points: 2
+        },
+        { 
+          id: 2, 
+          label: 'Step 2: Apply Formula', 
+          description: 'Student uses the correct perimeter formula: P = 2(l + w) or P = l + w + l + w.',
+          rule: { type: 'formula', value: 'P = 2(l + w)' },
+          points: 3
+        },
+        { 
+          id: 3, 
+          label: 'Step 3: Calculate', 
+          description: 'Student performs the calculation correctly: 8 + 5 + 8 + 5 = 26 cm.',
+          rule: { type: 'exact_match', value: '26' },
+          points: 5
+        }
+      ]
     },
     {
       id: 3,
@@ -88,7 +125,8 @@ const ExamCreator = () => {
       correctAnswer: '',
       modelAnswer: '',
       questionAudio: null,
-      modelAnswerAudio: null
+      modelAnswerAudio: null,
+      rubricSteps: []
     },
     {
       id: 4,
@@ -98,7 +136,8 @@ const ExamCreator = () => {
       correctAnswer: '',
       modelAnswer: '',
       questionAudio: null,
-      modelAnswerAudio: null
+      modelAnswerAudio: null,
+      rubricSteps: []
     }
   ]);
 
@@ -159,7 +198,7 @@ const ExamCreator = () => {
     setExamData(prev => ({ ...prev, [field]: value }));
   }, []);
 
-  const handleQuestionChange = useCallback((questionId: number, field: string, value: string) => {
+  const handleQuestionChange = useCallback((questionId: number, field: string, value: string | RubricStep[]) => {
     setQuestions(prev => prev.map(q =>
       q.id === questionId
         ? {
@@ -188,7 +227,8 @@ const ExamCreator = () => {
       correctAnswer: '',
       modelAnswer: '',
       questionAudio: null,
-      modelAnswerAudio: null
+      modelAnswerAudio: null,
+      rubricSteps: []
     };
     setQuestions(prev => [...prev, newQuestion]);
   }, []);
@@ -331,7 +371,6 @@ const ExamCreator = () => {
       const derivedQuestions = questions
         .filter(q => (q.type === 'Listening' && (q.questionAudio || q.modelAnswerAudio)) || (q.type !== 'Listening' && q.question.trim().length > 0))
         .map((q, idx) => ({
-          question: 0, // Will be set by the API when creating new questions
           new_question: {
             qtype: q.type === 'MCQ' ? 'mcq' : q.type === 'Writing' ? 'free_text' : q.type === 'Listening' ? 'audio' : 'free_text',
             text: q.question,
@@ -348,7 +387,22 @@ const ExamCreator = () => {
             })) : [],
             solution: {
               question: 0,
-              rubric: q.modelAnswer || 'No rubric provided',
+              rubric: q.rubricSteps && q.rubricSteps.length > 0 
+                ? JSON.stringify({ steps: q.rubricSteps })
+                : JSON.stringify({ 
+                    steps: [
+                      {
+                        id: 1,
+                        label: 'Step 1',
+                        description: q.modelAnswer || 'No rubric provided',
+                        rule: {
+                          type: 'exact_match',
+                          value: q.modelAnswer || 'No answer provided'
+                        },
+                        points: 10
+                      }
+                    ]
+                  }),
               givens: '',
               is_published: true
             }
@@ -400,7 +454,7 @@ const ExamCreator = () => {
         questions: derivedQuestions
       };
 
-      await createExam(payload as ExamCreate);
+      await createExam(payload as unknown as ExamCreate);
       setLoading(false);
       await Swal.fire({ icon: 'success', title: 'Exam created', timer: 1800, showConfirmButton: false });
       return;
@@ -589,6 +643,17 @@ const ExamCreator = () => {
               </div>
             )}
           </div>
+
+          {/* Rubric Steps Section - Only show for non-MCQ questions */}
+          {question.type !== 'MCQ' && (
+            <div className="w-full">
+              <RubricSteps
+                steps={question.rubricSteps}
+                onChange={(steps) => handleQuestionChange(question.id, 'rubricSteps', steps)}
+                disabled={loading}
+              />
+            </div>
+          )}
         </div>
       );
     };

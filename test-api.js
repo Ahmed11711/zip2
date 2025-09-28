@@ -7,7 +7,11 @@ const testAPI = async () => {
     
     // Test GET /api/exams
     console.log('1. Testing GET /api/exams');
-    const getResponse = await fetch(`${baseURL}/api/exams`);
+    const getResponse = await fetch(`${baseURL}/api/exams`, {
+      headers: {
+        'Authorization': 'Basic YWRtaW46YWRtaW5wYXNzd29yZA=='
+      }
+    });
     const getData = await getResponse.json();
     console.log('✅ GET Response:', getData);
     console.log('');
@@ -26,7 +30,6 @@ const testAPI = async () => {
       meta: 'Test exam metadata',
       questions: [
         {
-          question: 1, // Use a valid question ID that exists
           new_question: {
             qtype: 'free_text',
             text: 'What is 2 + 2?',
@@ -37,7 +40,7 @@ const testAPI = async () => {
             options: [],
             solution: {
               question: 1, // Use a valid question ID
-              rubric: {
+              rubric: JSON.stringify({
                 steps: [
                   {
                     id: 1,
@@ -50,7 +53,7 @@ const testAPI = async () => {
                     points: 5
                   }
                 ]
-              },
+              }),
               givens: '',
               is_published: true
             }
