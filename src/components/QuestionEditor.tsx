@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { FileText as FileIcon, BarChart3, Mic } from 'lucide-react';
+import { BarChart3, Mic } from 'lucide-react';
 
 interface BaseQuestion {
   question: string;

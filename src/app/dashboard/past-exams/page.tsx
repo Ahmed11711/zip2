@@ -192,7 +192,7 @@ const ExamRow = React.memo<{
   showCreatedAt?: boolean;
   onEdit: (id: string) => void;
   onDelete: (id: string, subject: string) => void;
-}>(({ exam, showCreatedAt = false, onEdit, onDelete }) => {
+}>(({ exam, onEdit, onDelete }) => {
   return (
     <div className="grid grid-cols-6 gap-4 px-8 py-4 hover:bg-gray-50 transition-colors">
       <div className="text-sm font-medium text-gray-900">{exam.subject}</div>

@@ -14,11 +14,11 @@ import {
   Loader2,
   ChevronDown
 } from 'lucide-react';
-import { useUploadFile } from '@/hooks/useUploads';
+// import { useUploadFile } from '@/hooks/useUploads'; // unused
 import { useCreateExam } from '@/hooks/useExams';
 import type { ExamCreate } from '@/services/exams';
-import { useCreateQuestion } from '@/hooks/useQuestions';
-import { useCreateAnswer } from '@/hooks/useAnswers';
+// import { useCreateQuestion } from '@/hooks/useQuestions'; // unused
+// import { useCreateAnswer } from '@/hooks/useAnswers'; // unused
 
 // Type definitions
 interface ExamData {
@@ -50,10 +50,10 @@ const ExamCreator = () => {
     uploadedFile: null
   });
   // Dynamic lookups
-  const { subjects: subjectsLookup, grades: gradesLookup, questions: questionsLookup } = useLookups();
+  const { subjects: subjectsLookup, grades: gradesLookup } = useLookups();
   const subjectOptions = subjectsLookup.map(s => ({ id: s.id, label: s.name || s.title || `Subject ${s.id}` }));
   const gradeOptions = gradesLookup.map(g => ({ id: g.id, label: g.name }));
-  const questionOptions = questionsLookup; // {id,label}
+  // const questionOptions = questionsLookup; // {id,label} - unused
 
   const [topics, setTopics] = useState<string[]>([]);
   const [selectedTopic, setSelectedTopic] = useState<string>('');
@@ -103,10 +103,10 @@ const ExamCreator = () => {
   ]);
 
   const [loading, setLoading] = useState(false);
-  const { mutate: uploadFile } = useUploadFile('/api/uploads/files/');
+  // const { mutate: uploadFile } = useUploadFile('/api/uploads/files/'); // unused
   const { mutate: createExam } = useCreateExam();
-  const { mutate: createQuestion } = useCreateQuestion();
-  const { mutate: createAnswer } = useCreateAnswer();
+  // const { mutate: createQuestion } = useCreateQuestion(); // unused
+  // const { mutate: createAnswer } = useCreateAnswer(); // unused
   const [recording, setRecording] = useState<{
     questionId: number | null;
     type: 'question' | 'modelAnswer' | null;
@@ -122,8 +122,8 @@ const ExamCreator = () => {
     [key: string]: 'granted' | 'denied' | 'prompt' | 'unknown';
   }>({});
 
-  const subjects = ['Math', 'Science', 'English', 'History', 'Geography'];
-  const grades = ['Grade 9', 'Grade 10', 'Grade 11', 'Grade 12'];
+  // const subjects = ['Math', 'Science', 'English', 'History', 'Geography']; // unused
+  // const grades = ['Grade 9', 'Grade 10', 'Grade 11', 'Grade 12']; // unused
 
   // Simulated topics fetch based on subject
   React.useEffect(() => {
@@ -327,19 +327,40 @@ const ExamCreator = () => {
         }
       }
 
-      // Additional validations per question type
-      // Validate the existing UI produces items via current question cards (repurpose first four demo cards as items)
-      const derivedItems = questions
+      // Create questions array with new_question structure
+      const derivedQuestions = questions
         .filter(q => (q.type === 'Listening' && (q.questionAudio || q.modelAnswerAudio)) || (q.type !== 'Listening' && q.question.trim().length > 0))
         .map((q, idx) => ({
-          question: 0, // Must be replaced by a real question id selected elsewhere; fallback to 0
+          question: 0, // Will be set by the API when creating new questions
+          new_question: {
+            qtype: q.type === 'MCQ' ? 'mcq' : q.type === 'Writing' ? 'free_text' : q.type === 'Listening' ? 'audio' : 'free_text',
+            text: q.question,
+            order: idx + 1,
+            max_score: '10.00',
+            max_canvas_width: 800,
+            max_canvas_height: 600,
+            options: q.type === 'MCQ' ? (q.options || []).map((opt, optIdx) => ({
+              text: opt || `Option ${optIdx + 1}`,
+              value: `option_${optIdx + 1}`,
+              is_correct: optIdx === 0, // First option is correct for demo
+              explanation: '',
+              order: optIdx
+            })) : [],
+            solution: {
+              question: 0,
+              rubric: q.modelAnswer || 'No rubric provided',
+              givens: '',
+              is_published: true
+            }
+          },
           order: idx + 1,
           points: '10.00',
           section: q.type
         }));
-      if (derivedItems.length === 0) {
+      
+      if (derivedQuestions.length === 0) {
         setLoading(false);
-        await Swal.fire({ icon: 'warning', title: 'Items missing', text: 'Please add question content, and select questions when available.' });
+        await Swal.fire({ icon: 'warning', title: 'Questions missing', text: 'Please add question content before creating the exam.' });
         return;
       }
       for (const q of questions) {
@@ -360,9 +381,7 @@ const ExamCreator = () => {
         }
       }
 
-      // Build ExamCreate payload using items builder (existing question ids required by backend)
-      const items = derivedItems;
-
+      // Build ExamCreate payload using new schema with questions array
       const payload = {
         subject: Number(String(examData.subject).replace(/\D/g, '')) || 0,
         grade: Number(String(examData.grade).replace(/\D/g, '')) || 0,
@@ -378,7 +397,7 @@ const ExamCreator = () => {
           duration: examData.duration,
           topic: selectedTopic
         }),
-        items
+        questions: derivedQuestions
       };
 
       await createExam(payload as ExamCreate);
@@ -392,7 +411,7 @@ const ExamCreator = () => {
       const details = err?.details ? `\nDetails: ${(() => { try { return JSON.stringify(err.details); } catch { return String(err.details); } })()}` : '';
       await Swal.fire({ icon: 'error', title: 'Create exam failed', text: `${err?.message || 'Please try again.'}${details}` });
     }
-  }, [createExam, examData, questions, selectedTopic]);
+  }, [createExam, examData, questions, selectedTopic, subjectOptions]);
 
   // Voice Recording Component with improved permission handling
   const VoiceRecorder = ({ questionId, type, audioBlob }: {
