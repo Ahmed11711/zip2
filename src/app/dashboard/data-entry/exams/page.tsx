@@ -339,9 +339,15 @@ export default function DashboardNav() {
     return results.map((it) => {
       const d = it.date ? new Date(it.date) : undefined;
       const month = it.month || (d ? FILTER_OPTIONS.months[d.getMonth()] : '');
+      // Map numeric subject ID to name via lookups if needed
+      let subjectLabel = it.subject || it.title || '';
+      if (!subjectLabel && typeof (it as any).subject === 'number') {
+        const found = subjects.find(s => s.id === (it as any).subject);
+        if (found) subjectLabel = found.name || found.title || String(found.id);
+      }
       return {
         id: String(it.id),
-        subject: it.subject || it.title || '',
+        subject: subjectLabel,
         paper: it.paper || it.paper_label || '',
         grade: typeof it.grade === 'number' ? it.grade : Number(it.grade ?? 0),
         month,
@@ -351,7 +357,7 @@ export default function DashboardNav() {
         difficulty: it.difficulty || 'medium'
       } as Exam;
     });
-  }, [data]);
+  }, [data, subjects]);
 
   // Optimized handlers
   const handleFilterChange = useCallback((key: keyof FilterState, value: string) => {

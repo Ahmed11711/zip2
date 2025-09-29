@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { listExams, createExam, updateExam, deleteExam, PaginatedResponse, ExamDto, ExamCreate } from '@/services/exams';
 import type { ApiError } from '@/services/api';
 
-export function useFetchExams(params: Record<string, unknown>) {
+export function useFetchExams(params: Record<string, unknown>, enabled: boolean = true) {
   const [data, setData] = useState<PaginatedResponse<ExamDto> | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -11,6 +11,10 @@ export function useFetchExams(params: Record<string, unknown>) {
 
   useEffect(() => {
     const controller = new AbortController();
+    if (!enabled) {
+      setLoading(false);
+      return () => controller.abort();
+    }
     setLoading(true);
     setError(null);
 
@@ -22,7 +26,7 @@ export function useFetchExams(params: Record<string, unknown>) {
       .finally(() => setLoading(false));
 
     return () => controller.abort();
-  }, [stableParams]);
+  }, [stableParams, enabled]);
 
   return { data, loading, error };
 }

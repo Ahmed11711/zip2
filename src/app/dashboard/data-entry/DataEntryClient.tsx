@@ -2,6 +2,7 @@
 
 import React, { useState, useCallback } from 'react';
 import { useLookups } from '@/hooks/useLookups';
+import { fetchTopics } from '@/services/lookups';
 import Swal from 'sweetalert2';
 import {
   Plus,
@@ -20,7 +21,6 @@ import type { ExamCreate } from '@/services/exams';
 import { ExamsResponse } from '@/services/examsList';
 import RubricSteps from '@/components/RubricSteps';
 import CustomDataDialog from '@/components/CustomDataDialog';
-
 
 // Type definitions
 interface ExamData {
@@ -184,16 +184,10 @@ const ExamCreator = () => {
     const controller = new AbortController();
     const load = async () => {
       try {
-        // Simulate API latency
-        await new Promise(r => setTimeout(r, 300));
-        const mockTopics: Record<string, string[]> = {
-          Math: ['Algebra', 'Geometry', 'Statistics', 'Graph'],
-          Science: ['Biology', 'Chemistry', 'Physics'],
-          English: ['Grammar', 'Comprehension', 'Writing'],
-          History: ['Ancient', 'Modern', 'World'],
-          Geography: ['Maps', 'Climate', 'Population']
-        };
-        const list = mockTopics[examData.subject] || [];
+        const sid = Number(String(examData.subject).replace(/\D/g, '')) || undefined;
+        if (!sid) { setTopics([]); setSelectedTopic(''); return; }
+        const tps = await fetchTopics(sid);
+        const list = tps.map(t => t.name);
         setTopics(list);
         setSelectedTopic(list[0] || '');
       } catch {}
@@ -213,7 +207,7 @@ const ExamCreator = () => {
     setExamData(prev => ({ ...prev, [field]: value }));
   }, []);
 
-  const handleQuestionChange = useCallback((questionId: number, field: string, value: string | RubricStep[]) => {
+  const handleQuestionChange = useCallback((questionId: number, field: string, value: string | string[] | RubricStep[]) => {
     setQuestions(prev => prev.map(q =>
       q.id === questionId
         ? {
@@ -442,7 +436,10 @@ const ExamCreator = () => {
         .map((q, idx) => ({
           new_question: {
             qtype: q.type === 'MCQ' ? 'mcq' : q.type === 'Writing' ? 'free_text' : q.type === 'Listening' ? 'audio' : 'free_text',
-            text: q.question,
+            // Provide fallback text for non-text question types (e.g., audio) to pass backend validation
+            text: (q.question && q.question.trim().length > 0)
+              ? q.question
+              : (q.type === 'Listening' ? 'Audio question' : (q.type === 'Graph' ? 'Graph question' : 'Question')),
             order: idx + 1,
             max_score: '10.00',
             max_canvas_width: 800,
@@ -450,7 +447,7 @@ const ExamCreator = () => {
             options: q.type === 'MCQ' ? (q.options || []).map((opt, optIdx) => ({
               text: opt || `Option ${optIdx + 1}`,
               value: `option_${optIdx + 1}`,
-              is_correct: optIdx === 0, // First option is correct for demo
+              is_correct: String(optIdx) === q.correctAnswer,
               explanation: '',
               order: optIdx
             })) : [],
@@ -719,6 +716,77 @@ const ExamCreator = () => {
               />
             </div>
           )}
+
+          {/* MCQ Options Section */}
+          {question.type === 'MCQ' && (
+            <div className="w-full bg-white rounded-[20px] p-6">
+              <div className="flex items-center justify-between mb-6">
+                <label className="block text-xl font-semibold" style={{ color: '#F1566A' }}>Options</label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = [...(question.options || []), ''];
+                    handleQuestionChange(question.id, 'options', next);
+                  }}
+                  className="flex items-center px-4 py-2.5 rounded-xl transition-all duration-200 hover:shadow-md"
+                  style={{ 
+                    backgroundColor: '#5D1555',
+                    color: 'white'
+                  }}
+                >
+                  <Plus size={18} className="mr-2" />
+                  Add Option
+                </button>
+              </div>
+              <div className="space-y-4">
+                {(question.options || []).map((opt, i) => (
+                  <div key={i} className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors">
+                    <div className="flex items-center">
+                      <input
+                        type="radio"
+                        name={`correct-${question.id}`}
+                        checked={question.correctAnswer === String(i)}
+                        onChange={() => handleQuestionChange(question.id, 'correctAnswer', String(i))}
+                        className="w-5 h-5"
+                        style={{ accentColor: '#5D1555' }}
+                      />
+                    </div>
+                    <input
+                      type="text"
+                      value={opt}
+                      onChange={(e) => {
+                        const next = [...(question.options || [])];
+                        next[i] = e.target.value;
+                        handleQuestionChange(question.id, 'options', next);
+                      }}
+                      className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
+                      placeholder={`Option ${i + 1}`}
+                      style={{
+                        fontSize: '16px',
+                        fontFamily: 'Poppins'
+                      }}
+                    />
+                    {(question.options || []).length > 2 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = (question.options || []).filter((_, idx) => idx !== i);
+                          handleQuestionChange(question.id, 'options', next);
+                          if (question.correctAnswer === String(i)) {
+                            handleQuestionChange(question.id, 'correctAnswer', '');
+                          }
+                        }}
+                        className="flex items-center justify-center w-10 h-10 rounded-full hover:bg-red-50 transition-colors"
+                        style={{ color: '#dc2626' }}
+                      >
+                        <X size={18} />
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       );
     };
@@ -729,8 +797,8 @@ const ExamCreator = () => {
         {questions.length > 4 && question.id > 4 && (
           <button
             onClick={() => removeQuestion(question.id)}
-            className="absolute top-4 right-4 w-6 h-6 flex items-center justify-center"
-            style={{ color: '#1A1A1A' }}
+            className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full hover:bg-red-50 transition-colors"
+            style={{ color: '#dc2626' }}
           >
             <X size={20} strokeWidth={1.5} />
           </button>
@@ -745,7 +813,7 @@ const ExamCreator = () => {
             <select
               value={question.type}
               onChange={(e) => handleQuestionChange(question.id, 'type', e.target.value)}
-              className="w-full h-16 px-4 bg-white border border-white rounded-[20px] appearance-none text-lg"
+              className="w-full h-16 px-4 bg-white border border-white rounded-[20px] appearance-none text-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
               style={{
                 color: '#555555',
                 fontFamily: 'Poppins',
@@ -797,7 +865,7 @@ const ExamCreator = () => {
                   <select
                     value={examData.subject}
                     onChange={(e) => handleExamDataChange('subject', e.target.value)}
-                    className="w-full h-16 px-6 border border-gray-300 rounded-[20px] appearance-none text-lg"
+                    className="w-full h-16 px-6 border border-gray-300 rounded-[20px] appearance-none text-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
                     style={{
                       color: '#555555',
                       fontFamily: 'Poppins',
@@ -818,6 +886,23 @@ const ExamCreator = () => {
                     style={{ color: '#555555' }}
                   />
                 </div>
+                <div className="flex items-center gap-3 mt-3">
+                  <button
+                    type="button"
+                    onClick={() => setCustomDialog({ isOpen: true, type: 'subject' })}
+                    className="flex items-center px-4 py-2 rounded-lg transition-all duration-200 hover:shadow-md"
+                    style={{ 
+                      width: '133px',
+                      height: '35px',
+                      backgroundColor: '#5D1555',
+                      color: 'white',
+                      fontSize: '14px',
+                    }}
+                  >
+                    <Plus size={16} className="mr-2" />
+                    Add Subject
+                  </button>
+                </div>
               </div>
 
               <div className="flex-1">
@@ -828,7 +913,7 @@ const ExamCreator = () => {
                   <select
                     value={selectedTopic}
                     onChange={(e) => setSelectedTopic(e.target.value)}
-                    className="w-full h-16 px-6 border border-gray-300 rounded-[20px] appearance-none text-lg"
+                    className="w-full h-16 px-6 border border-gray-300 rounded-[20px] appearance-none text-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
                     style={{
                       color: '#555555',
                       fontFamily: 'Poppins',
@@ -845,14 +930,23 @@ const ExamCreator = () => {
                     style={{ color: '#555555' }}
                   />
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setCustomDialog({ isOpen: true, type: 'subject' })}
-                  className="mt-2 text-sm text-blue-600 hover:text-blue-800 flex items-center"
-                >
-                  <Plus size={16} className="mr-1" />
-                  Add Custom Subject
-                </button>
+                <div className="flex items-center gap-3 mt-3">
+                  <button
+                    type="button"
+                    onClick={() => setCustomDialog({ isOpen: true, type: 'topic' })}
+                    className="flex items-center px-4 py-2 rounded-lg transition-all duration-200 hover:shadow-md"
+                    style={{ 
+                      width: '133px',
+                      height: '35px',
+                      backgroundColor: '#5D1555',
+                      color: 'white',
+                      fontSize: '14px',
+                    }}
+                  >
+                    <Plus size={16} className="mr-2" />
+                    Add Topic
+                  </button>
+                </div>
               </div>
 
               <div className="flex-1">
@@ -863,7 +957,7 @@ const ExamCreator = () => {
                   <select
                     value={examData.grade}
                     onChange={(e) => handleExamDataChange('grade', e.target.value)}
-                    className="w-full h-16 px-6 border border-gray-300 rounded-[20px] appearance-none text-lg"
+                    className="w-full h-16 px-6 border border-gray-300 rounded-[20px] appearance-none text-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
                     style={{
                       color: '#555555',
                       fontFamily: 'Poppins',
@@ -884,14 +978,23 @@ const ExamCreator = () => {
                     style={{ color: '#555555' }}
                   />
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setCustomDialog({ isOpen: true, type: 'grade' })}
-                  className="mt-2 text-sm text-blue-600 hover:text-blue-800 flex items-center"
-                >
-                  <Plus size={16} className="mr-1" />
-                  Add Custom Grade
-                </button>
+                <div className="flex items-center gap-3 mt-3">
+                  <button
+                    type="button"
+                    onClick={() => setCustomDialog({ isOpen: true, type: 'grade' })}
+                    className="flex items-center px-4 py-2 rounded-lg transition-all duration-200 hover:shadow-md"
+                    style={{ 
+                      width: '133px',
+                      height: '35px',
+                      backgroundColor: '#5D1555',
+                      color: 'white',
+                      fontSize: '14px',
+                    }}
+                  >
+                    <Plus size={16} className="mr-2" />
+                    Add Grade
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -976,7 +1079,7 @@ const ExamCreator = () => {
               <div className="flex justify-center">
                 <button
                   onClick={addNewQuestion}
-                  className="flex items-center px-6 py-3 border-2 rounded-[20px] transition-colors"
+                  className="flex items-center px-6 py-3 border-2 rounded-[20px] transition-colors hover:shadow-md"
                   style={{
                     borderColor: '#5D1555',
                     color: '#5D1555',
@@ -996,7 +1099,7 @@ const ExamCreator = () => {
             <button
               onClick={handleUploadExam}
               disabled={loading}
-              className="transition-colors flex items-center justify-center"
+              className="transition-colors flex items-center justify-center hover:shadow-lg"
               style={{
                 background: '#5D1555',
                 borderRadius: '20px',
