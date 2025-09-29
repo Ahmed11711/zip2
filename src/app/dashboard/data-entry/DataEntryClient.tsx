@@ -17,11 +17,10 @@ import {
 // import { useUploadFile } from '@/hooks/useUploads'; // unused
 import { useCreateExam } from '@/hooks/useExams';
 import type { ExamCreate } from '@/services/exams';
-import { fetchExams, ExamsResponse } from '@/services/examsList';
+import { ExamsResponse } from '@/services/examsList';
 import RubricSteps from '@/components/RubricSteps';
 import CustomDataDialog from '@/components/CustomDataDialog';
-// import { useCreateQuestion } from '@/hooks/useQuestions'; // unused
-// import { useCreateAnswer } from '@/hooks/useAnswers'; // unused
+
 
 // Type definitions
 interface ExamData {
@@ -145,31 +144,17 @@ const ExamCreator = () => {
 
   const [loading, setLoading] = useState(false);
 
-  // Exams data state
-  const [examsData, setExamsData] = useState<ExamsResponse | null>(null);
-  const [examsLoading, setExamsLoading] = useState(false);
+  const [examsData] = useState<ExamsResponse | null>(null);
+  const [examsLoading] = useState(false);
 
   // Custom data dialog states
   const [customDialog, setCustomDialog] = useState<{
     isOpen: boolean;
     type: 'subject' | 'grade' | 'topic';
   }>({ isOpen: false, type: 'subject' });
-  // const { mutate: uploadFile } = useUploadFile('/api/uploads/files/'); // unused
   const { mutate: createExam } = useCreateExam();
 
-  // Fetch exams data
-  const fetchExamsData = useCallback(async () => {
-    setExamsLoading(true);
-    try {
-      const data = await fetchExams();
-      setExamsData(data);
-    } catch (error) {
-      console.error('Error fetching exams:', error);
-      await Swal.fire({ icon: 'error', title: 'Error', text: 'Failed to fetch exams data.' });
-    } finally {
-      setExamsLoading(false);
-    }
-  }, []);
+  // Removed fetching logic (centralized on list pages)
 
   // Handle custom data creation
   const handleCustomDataSuccess = useCallback(() => {
@@ -177,10 +162,7 @@ const ExamCreator = () => {
     window.location.reload(); // Simple refresh for now
   }, []);
 
-  // Fetch exams data on component mount
-  React.useEffect(() => {
-    fetchExamsData();
-  }, [fetchExamsData]);
+  // No longer fetching exams in creator
   // const { mutate: createQuestion } = useCreateQuestion(); // unused
   // const { mutate: createAnswer } = useCreateAnswer(); // unused
   const [recording, setRecording] = useState<{
@@ -198,10 +180,6 @@ const ExamCreator = () => {
     [key: string]: 'granted' | 'denied' | 'prompt' | 'unknown';
   }>({});
 
-  // const subjects = ['Math', 'Science', 'English', 'History', 'Geography']; // unused
-  // const grades = ['Grade 9', 'Grade 10', 'Grade 11', 'Grade 12']; // unused
-
-  // Simulated topics fetch based on subject
   React.useEffect(() => {
     const controller = new AbortController();
     const load = async () => {
@@ -243,7 +221,6 @@ const ExamCreator = () => {
           [field]: value,
           ...(field === 'type' && value === 'MCQ' ? { options: ['', '', '', ''] } : {}),
           ...(field === 'type' && value !== 'MCQ' ? { options: [] } : {}),
-          // Clear question and model answer text when switching to Listening
           ...(field === 'type' && value === 'Listening' ? {
             question: '',
             modelAnswer: '',

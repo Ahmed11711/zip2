@@ -4,8 +4,8 @@ import React, { useState, useMemo, useCallback } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { ChevronDown, Edit, Trash2 } from 'lucide-react';
+import { useLookups } from '@/hooks/useLookups';
 
-// Types
 interface Exam {
   id: string;
   subject: string;
@@ -82,10 +82,7 @@ const showAlert = {
 
 // Constants
 const FILTER_OPTIONS = {
-  months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-  grades: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
-  subjects: ['Math', 'Science', 'English', 'History', 'Art'],
-  topics: ['Algebra', 'Geometry', 'Physics', 'Chemistry', 'Literature', 'Grammar']
+  months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 };
 
 // Data from API
@@ -217,6 +214,11 @@ const FilterBar = React.memo<{
   filters: FilterState;
   onFilterChange: (key: keyof FilterState, value: string) => void;
 }>(({ filters, onFilterChange }) => {
+  const { subjects, grades } = useLookups();
+  const subjectOptions = subjects.map(s => s.name || s.title || `Subject ${s.id}`);
+  const gradeOptions = grades.map(g => g.name);
+  // For topics we do not have an API yet here; keep empty for now
+  const topicOptions: string[] = [];
   return (
     <div className="flex items-center gap-3 flex-wrap">
       <FilterSelect
@@ -229,21 +231,21 @@ const FilterBar = React.memo<{
       <FilterSelect
         value={filters.grade}
         onChange={(value) => onFilterChange('grade', value)}
-        options={FILTER_OPTIONS.grades}
+        options={gradeOptions}
         placeholder="Grade"
         ariaLabel="Filter by grade"
       />
       <FilterSelect
         value={filters.subject}
         onChange={(value) => onFilterChange('subject', value)}
-        options={FILTER_OPTIONS.subjects}
+        options={subjectOptions}
         placeholder="Subjects"
         ariaLabel="Filter by subject"
       />
       <FilterSelect
         value={filters.topic}
         onChange={(value) => onFilterChange('topic', value)}
-        options={FILTER_OPTIONS.topics}
+        options={topicOptions}
         placeholder="Topic"
         ariaLabel="Filter by topic"
       />
@@ -312,31 +314,38 @@ export default function DashboardNav() {
   const pageSize = 10;
   const [refreshIndex, setRefreshIndex] = useState<number>(0);
 
+  const { subjects, grades } = useLookups();
   const queryParams = useMemo(() => {
     const params: Record<string, unknown> = { page, page_size: pageSize };
-    if (filters.subject) params.subject = filters.subject;
-    if (filters.grade) params.grade = filters.grade;
+    if (filters.subject) {
+      const match = subjects.find(s => (s.name || s.title) === filters.subject);
+      if (match) params.subject = match.id;
+    }
+    if (filters.grade) {
+      const match = grades.find(g => g.name === filters.grade);
+      if (match) params.grade = match.id;
+    }
     if (filters.topic) params.topic = filters.topic;
     if (filters.month) params.month = filters.month;
     params._r = refreshIndex;
     return params;
-  }, [page, pageSize, filters, refreshIndex]);
+  }, [page, pageSize, filters, refreshIndex, subjects, grades]);
 
   const { data, loading, error } = useFetchExams(queryParams);
   const { mutate: deleteExamApi } = useDeleteExam();
 
   const apiExams: Exam[] = useMemo(() => {
-    const results = (data?.results || []) as Array<{ id: string | number; subject?: string; title?: string; paper?: string; grade?: number | string; date?: string; questionCount?: number; question_numbers?: number; createdAt?: string; created_at?: string; status?: string; difficulty?: string }>;
+    const results = (data?.results || []) as Array<{ id: string | number; subject?: string; title?: string; paper?: string; paper_label?: string; grade?: number | string; date?: string; year?: number | string; month?: string; questionCount?: number; question_numbers?: number; items_count?: number; createdAt?: string; created_at?: string; status?: string; difficulty?: string }>;
     return results.map((it) => {
       const d = it.date ? new Date(it.date) : undefined;
-      const month = d ? FILTER_OPTIONS.months[d.getMonth()] : '';
+      const month = it.month || (d ? FILTER_OPTIONS.months[d.getMonth()] : '');
       return {
         id: String(it.id),
         subject: it.subject || it.title || '',
-        paper: it.paper || '',
+        paper: it.paper || it.paper_label || '',
         grade: typeof it.grade === 'number' ? it.grade : Number(it.grade ?? 0),
         month,
-        questionNumbers: it.questionCount ?? it.question_numbers ?? 0,
+        questionNumbers: it.items_count ?? it.questionCount ?? it.question_numbers ?? 0,
         createdAt: it.createdAt || it.created_at || '',
         status: it.status || 'active',
         difficulty: it.difficulty || 'medium'

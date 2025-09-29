@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { X, Plus } from 'lucide-react';
 import { createCustomSubject, createCustomGrade, createCustomTopic } from '@/services/customData';
+import Swal from 'sweetalert2';
 
 interface CustomDataDialogProps {
   isOpen: boolean;
@@ -41,13 +42,22 @@ export default function CustomDataDialog({ isOpen, onClose, type, subjectId, onS
       }
 
       if (result) {
+        await Swal.fire({ icon: 'success', title: 'Created', timer: 1400, showConfirmButton: false });
         onSuccess({ id: result.id, name: formData.name });
         setFormData({ name: '', description: '', order: 1 });
         onClose();
       }
     } catch (error) {
+      const err = error as { message?: string; response?: { status?: number; data?: unknown } };
+      const status = err?.response?.status;
+      const details = (() => { try { return JSON.stringify(err?.response?.data); } catch { return String(err?.response?.data || ''); } })();
       console.error('Error creating custom data:', error);
-      alert('Failed to create. Please try again.');
+      await Swal.fire({
+        icon: 'error',
+        title: 'Creation failed',
+        text: status ? `Server returned ${status}. ${err?.message || ''}` : (err?.message || 'Please try again.'),
+        footer: details ? `<pre style="text-align:left;white-space:pre-wrap">${details}</pre>` : undefined
+      });
     } finally {
       setLoading(false);
     }
@@ -56,8 +66,18 @@ export default function CustomDataDialog({ isOpen, onClose, type, subjectId, onS
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+    <div
+      className="fixed inset-0 z-50"
+      role="dialog"
+      aria-modal="true"
+    >
+      {/* Backdrop */}
+      <div
+        className="absolute inset-0 bg-black/70"
+        onClick={onClose}
+      />
+      {/* Modal */}
+      <div className="relative bg-white rounded-2xl p-6 w-full max-w-md mx-auto my-12 shadow-xl">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-semibold">
             Add Custom {type.charAt(0).toUpperCase() + type.slice(1)}
@@ -79,7 +99,7 @@ export default function CustomDataDialog({ isOpen, onClose, type, subjectId, onS
               type="text"
               value={formData.name}
               onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
               placeholder={`Enter ${type} name`}
               required
             />
@@ -93,7 +113,7 @@ export default function CustomDataDialog({ isOpen, onClose, type, subjectId, onS
               <textarea
                 value={formData.description}
                 onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
                 rows={3}
                 placeholder="Enter topic description"
               />
@@ -108,7 +128,7 @@ export default function CustomDataDialog({ isOpen, onClose, type, subjectId, onS
               type="number"
               value={formData.order}
               onChange={(e) => setFormData(prev => ({ ...prev, order: parseInt(e.target.value) || 1 }))}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
               min="1"
             />
           </div>
@@ -124,7 +144,7 @@ export default function CustomDataDialog({ isOpen, onClose, type, subjectId, onS
             <button
               type="submit"
               disabled={loading || !formData.name.trim()}
-              className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+              className="px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
             >
               {loading ? (
                 <>

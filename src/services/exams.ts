@@ -71,17 +71,32 @@ export interface ExamCreate {
 
 export async function listExams(params?: Record<string, unknown>): Promise<PaginatedResponse<ExamDto>> {
   const res = await api.get('/api/exams/', { params });
-  const response = res.data as { success: boolean; data: ExamDto[]; message: string };
-  
-  if (response.success && Array.isArray(response.data)) {
-    return { results: response.data };
+  const data = res.data as unknown;
+
+  // Shape 1: { success, data }
+  if (
+    data && typeof data === 'object' && 'success' in (data as Record<string, unknown>) &&
+    'data' in (data as Record<string, unknown>)
+  ) {
+    const d = (data as { data: unknown }).data;
+    if (Array.isArray(d)) return { results: d as ExamDto[] };
+    if (d && typeof d === 'object' && 'results' in (d as Record<string, unknown>)) {
+      const pr = d as PaginatedResponse<ExamDto>;
+      return { count: pr.count, next: pr.next, previous: pr.previous, results: pr.results || [] };
+    }
   }
-  
-  // Fallback for direct array response
-  if (Array.isArray(res.data)) {
-    return { results: res.data as ExamDto[] };
+
+  // Shape 2: Paginated { count, results }
+  if (data && typeof data === 'object' && 'results' in (data as Record<string, unknown>)) {
+    const pr = data as PaginatedResponse<ExamDto>;
+    return { count: pr.count, next: pr.next, previous: pr.previous, results: pr.results || [] };
   }
-  
+
+  // Shape 3: plain array
+  if (Array.isArray(data)) {
+    return { results: data as ExamDto[] };
+  }
+
   return { results: [] };
 }
 

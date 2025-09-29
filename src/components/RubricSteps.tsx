@@ -75,12 +75,12 @@ export default function RubricSteps({ steps, onChange, disabled = false }: Rubri
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h4 className="text-sm font-medium text-gray-900">Rubric Steps</h4>
+        <h4 className="text-sm font-medium text-gray-900"> Steps of your solution</h4>
         <button
           type="button"
           onClick={addStep}
           disabled={disabled}
-          className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-purple-500 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <Plus className="h-4 w-4 mr-1" />
           Add Step
@@ -98,7 +98,7 @@ export default function RubricSteps({ steps, onChange, disabled = false }: Rubri
         {steps.map((step, index) => (
           <div
             key={step.id}
-            className="bg-white border border-gray-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow"
+            className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow"
           >
             <div className="flex items-start space-x-3">
               {/* Drag Handle */}
@@ -133,7 +133,7 @@ export default function RubricSteps({ steps, onChange, disabled = false }: Rubri
                       value={step.label}
                       onChange={(e) => updateStep(step.id, 'label', e.target.value)}
                       disabled={disabled}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 disabled:bg-gray-50 disabled:cursor-not-allowed"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-purple-500 focus:border-purple-500 disabled:bg-gray-50 disabled:cursor-not-allowed"
                       placeholder="e.g., Step 1: Identify Variables"
                     />
                   </div>
@@ -149,7 +149,7 @@ export default function RubricSteps({ steps, onChange, disabled = false }: Rubri
                       disabled={disabled}
                       min="0"
                       step="0.5"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 disabled:bg-gray-50 disabled:cursor-not-allowed"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-purple-500 focus:border-purple-500 disabled:bg-gray-50 disabled:cursor-not-allowed"
                       placeholder="Points"
                     />
                   </div>
@@ -164,7 +164,7 @@ export default function RubricSteps({ steps, onChange, disabled = false }: Rubri
                     onChange={(e) => updateStep(step.id, 'description', e.target.value)}
                     disabled={disabled}
                     rows={2}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 disabled:bg-gray-50 disabled:cursor-not-allowed"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-purple-500 focus:border-purple-500 disabled:bg-gray-50 disabled:cursor-not-allowed"
                     placeholder="Describe what this step expects from the student..."
                   />
                 </div>
@@ -178,7 +178,7 @@ export default function RubricSteps({ steps, onChange, disabled = false }: Rubri
                       value={step.rule.type}
                       onChange={(e) => updateRule(step.id, 'type', e.target.value)}
                       disabled={disabled}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 disabled:bg-gray-50 disabled:cursor-not-allowed"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-purple-500 focus:border-purple-500 disabled:bg-gray-50 disabled:cursor-not-allowed"
                     >
                       <option value="check">Check</option>
                       <option value="formula">Formula</option>
@@ -197,7 +197,7 @@ export default function RubricSteps({ steps, onChange, disabled = false }: Rubri
                       value={step.rule.value}
                       onChange={(e) => updateRule(step.id, 'value', e.target.value)}
                       disabled={disabled}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 disabled:bg-gray-50 disabled:cursor-not-allowed"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-purple-500 focus:border-purple-500 disabled:bg-gray-50 disabled:cursor-not-allowed"
                       placeholder="e.g., x, ax+b, 42, etc."
                     />
                   </div>
