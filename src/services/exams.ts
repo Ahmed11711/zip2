@@ -135,7 +135,7 @@ export async function updateExam(id: string, payload: Partial<ExamDto>): Promise
 }
 
 export async function deleteExam(id: string): Promise<void> {
-  await api.delete(`/api/exams/${id}`);
+  await api.delete(`/api/exams/${id}/`);
 }
 
 

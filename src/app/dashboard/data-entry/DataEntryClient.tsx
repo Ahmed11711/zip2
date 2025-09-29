@@ -213,13 +213,34 @@ const ExamCreator = () => {
         ? {
           ...q,
           [field]: value,
-          ...(field === 'type' && value === 'MCQ' ? { options: ['', '', '', ''] } : {}),
+          ...(field === 'type' && value === 'MCQ' ? { options: ['', '', '', ''], rubricSteps: [] } : {}),
           ...(field === 'type' && value !== 'MCQ' ? { options: [] } : {}),
           ...(field === 'type' && value === 'Listening' ? {
             question: '',
             modelAnswer: '',
             questionAudio: null,
-            modelAnswerAudio: null
+            modelAnswerAudio: null,
+            rubricSteps: [
+              {
+                id: 1,
+                label: 'Audio quality',
+                description: 'Contains required audio prompt or answer',
+                rule: { type: 'contains', value: 'audio' },
+                points: 10
+              }
+            ]
+          } : {})
+          ,
+          ...(field === 'type' && value === 'Graph' ? {
+            rubricSteps: [
+              {
+                id: 1,
+                label: 'Image provided',
+                description: 'Graph/image uploaded for the question',
+                rule: { type: 'check', value: 'image' },
+                points: 10
+              }
+            ]
           } : {})
         }
         : q
