@@ -2,7 +2,6 @@ import { api } from './api';
 
 export interface CreateAnswerPayload {
   response?: number;
-  question: number | string;
   text_answer?: string;
   selected_values?: string;
   image?: string;

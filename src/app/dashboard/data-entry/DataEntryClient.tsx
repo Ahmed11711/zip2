@@ -17,7 +17,9 @@ import {
 // import { useUploadFile } from '@/hooks/useUploads'; // unused
 import { useCreateExam } from '@/hooks/useExams';
 import type { ExamCreate } from '@/services/exams';
+import { fetchExams, ExamsResponse } from '@/services/examsList';
 import RubricSteps from '@/components/RubricSteps';
+import CustomDataDialog from '@/components/CustomDataDialog';
 // import { useCreateQuestion } from '@/hooks/useQuestions'; // unused
 // import { useCreateAnswer } from '@/hooks/useAnswers'; // unused
 
@@ -142,8 +144,43 @@ const ExamCreator = () => {
   ]);
 
   const [loading, setLoading] = useState(false);
+
+  // Exams data state
+  const [examsData, setExamsData] = useState<ExamsResponse | null>(null);
+  const [examsLoading, setExamsLoading] = useState(false);
+
+  // Custom data dialog states
+  const [customDialog, setCustomDialog] = useState<{
+    isOpen: boolean;
+    type: 'subject' | 'grade' | 'topic';
+  }>({ isOpen: false, type: 'subject' });
   // const { mutate: uploadFile } = useUploadFile('/api/uploads/files/'); // unused
   const { mutate: createExam } = useCreateExam();
+
+  // Fetch exams data
+  const fetchExamsData = useCallback(async () => {
+    setExamsLoading(true);
+    try {
+      const data = await fetchExams();
+      setExamsData(data);
+    } catch (error) {
+      console.error('Error fetching exams:', error);
+      await Swal.fire({ icon: 'error', title: 'Error', text: 'Failed to fetch exams data.' });
+    } finally {
+      setExamsLoading(false);
+    }
+  }, []);
+
+  // Handle custom data creation
+  const handleCustomDataSuccess = useCallback(() => {
+    // Refresh the lookups to include the new data
+    window.location.reload(); // Simple refresh for now
+  }, []);
+
+  // Fetch exams data on component mount
+  React.useEffect(() => {
+    fetchExamsData();
+  }, [fetchExamsData]);
   // const { mutate: createQuestion } = useCreateQuestion(); // unused
   // const { mutate: createAnswer } = useCreateAnswer(); // unused
   const [recording, setRecording] = useState<{
@@ -239,7 +276,7 @@ const ExamCreator = () => {
     }
   }, [questions.length]);
 
-  // Voice Recording Functions with improved permission handling
+  // Voice Recording 
   const startRecording = useCallback(async (questionId: number, type: 'question' | 'modelAnswer') => {
     const permissionKey = `${questionId}-${type}`;
 
@@ -349,6 +386,61 @@ const ExamCreator = () => {
         return;
       }
 
+      // Validate questions
+      for (const q of questions) {
+        if (q.type !== 'Listening' && !q.question.trim()) {
+          setLoading(false);
+          await Swal.fire({ icon: 'warning', title: 'Question missing', text: 'All non-listening questions require text.' });
+          return;
+        }
+
+        if (q.type === 'Listening') {
+          if (!q.questionAudio && !q.modelAnswerAudio) {
+            setLoading(false);
+            await Swal.fire({ icon: 'warning', title: 'Audio missing', text: 'Listening questions require either question audio or model answer audio.' });
+            return;
+          }
+          
+          // Validate audio format
+          const validateAudioFormat = (audioBlob: Blob | null) => {
+            if (!audioBlob) return true;
+            const allowedTypes = ['audio/mpeg', 'audio/wav', 'audio/mp4', 'audio/m4a'];
+            return allowedTypes.includes(audioBlob.type) || 
+                   audioBlob.type.startsWith('audio/') && 
+                   (audioBlob.type.includes('mp3') || audioBlob.type.includes('wav') || audioBlob.type.includes('m4a'));
+          };
+
+          if (q.questionAudio && !validateAudioFormat(q.questionAudio)) {
+            setLoading(false);
+            await Swal.fire({ icon: 'warning', title: 'Invalid audio format', text: 'Audio files must be in MP3, WAV, or M4A format.' });
+            return;
+          }
+
+          if (q.modelAnswerAudio && !validateAudioFormat(q.modelAnswerAudio)) {
+            setLoading(false);
+            await Swal.fire({ icon: 'warning', title: 'Invalid audio format', text: 'Audio files must be in MP3, WAV, or M4A format.' });
+            return;
+          }
+        }
+
+        if (q.type === 'MCQ') {
+          const opts = q.options || [];
+          const hasTwo = opts.filter((o) => (o || '').trim().length > 0).length >= 2;
+          const hasCorrect = (q.correctAnswer || '').trim().length > 0;
+          if (!hasTwo || !hasCorrect) {
+            setLoading(false);
+            await Swal.fire({ icon: 'warning', title: 'MCQ validation', text: 'MCQ needs at least 2 options and a correct answer.' });
+            return;
+          }
+        }
+
+        if (q.type === 'Graph' && !q.imageFile) {
+          setLoading(false);
+          await Swal.fire({ icon: 'warning', title: 'Image missing', text: 'Graph questions require an image file.' });
+          return;
+        }
+      }
+
       if (examData.creationMethod === 'upload') {
         if (!examData.uploadedFile) {
           setLoading(false);
@@ -386,10 +478,9 @@ const ExamCreator = () => {
               order: optIdx
             })) : [],
             solution: {
-              question: 0,
               rubric: q.rubricSteps && q.rubricSteps.length > 0 
-                ? JSON.stringify({ steps: q.rubricSteps })
-                : JSON.stringify({ 
+                ? { steps: q.rubricSteps }
+                : { 
                     steps: [
                       {
                         id: 1,
@@ -402,7 +493,7 @@ const ExamCreator = () => {
                         points: 10
                       }
                     ]
-                  }),
+                  },
               givens: '',
               is_published: true
             }
@@ -435,7 +526,6 @@ const ExamCreator = () => {
         }
       }
 
-      // Build ExamCreate payload using new schema with questions array
       const payload = {
         subject: Number(String(examData.subject).replace(/\D/g, '')) || 0,
         grade: Number(String(examData.grade).replace(/\D/g, '')) || 0,
@@ -467,7 +557,6 @@ const ExamCreator = () => {
     }
   }, [createExam, examData, questions, selectedTopic, subjectOptions]);
 
-  // Voice Recording Component with improved permission handling
   const VoiceRecorder = ({ questionId, type, audioBlob }: {
     questionId: number;
     type: 'question' | 'modelAnswer';
@@ -480,7 +569,6 @@ const ExamCreator = () => {
     return (
       <div className="flex items-center space-x-3 p-2">
         {audioBlob ? (
-          // Audio exists - show play and delete buttons
           <div className="flex items-center space-x-2">
             <button
               onClick={() => playAudio(audioBlob)}
@@ -509,7 +597,7 @@ const ExamCreator = () => {
             </button>
           </div>
         ) : isRecording ? (
-          // Currently recording - show stop button
+          // Currently recording 
           <div className="flex items-center space-x-2">
             <button
               onClick={stopRecording}
@@ -780,6 +868,14 @@ const ExamCreator = () => {
                     style={{ color: '#555555' }}
                   />
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setCustomDialog({ isOpen: true, type: 'subject' })}
+                  className="mt-2 text-sm text-blue-600 hover:text-blue-800 flex items-center"
+                >
+                  <Plus size={16} className="mr-1" />
+                  Add Custom Subject
+                </button>
               </div>
 
               <div className="flex-1">
@@ -811,6 +907,14 @@ const ExamCreator = () => {
                     style={{ color: '#555555' }}
                   />
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setCustomDialog({ isOpen: true, type: 'grade' })}
+                  className="mt-2 text-sm text-blue-600 hover:text-blue-800 flex items-center"
+                >
+                  <Plus size={16} className="mr-1" />
+                  Add Custom Grade
+                </button>
               </div>
             </div>
 
@@ -883,10 +987,8 @@ const ExamCreator = () => {
             </div>
           )}
 
-          {/* Manual Creation - Question Cards */}
           {examData.creationMethod === 'manual' && (
             <div className="space-y-8">
-              {/* Exam Items Builder removed per request */}
 
               {questions.map((question, index) => (
                 <div key={question.id}>
@@ -894,7 +996,6 @@ const ExamCreator = () => {
                 </div>
               ))}
 
-              {/* Add Question Button */}
               <div className="flex justify-center">
                 <button
                   onClick={addNewQuestion}
@@ -944,6 +1045,43 @@ const ExamCreator = () => {
           </div>
         </div>
       </main>
+
+      {/* Exams Data Display */}
+      {examsData && (
+        <div className="max-w-6xl mx-auto px-6 py-8">
+          <div className="bg-white rounded-lg p-6">
+            <h3 className="text-lg font-semibold mb-4">Available Exams ({examsData.count})</h3>
+            {examsLoading ? (
+              <div className="flex items-center justify-center py-8">
+                <Loader2 className="animate-spin h-6 w-6 mr-2" />
+                Loading exams...
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {examsData.results.slice(0, 6).map((exam) => (
+                  <div key={exam.id} className="border rounded-lg p-4 hover:shadow-md transition-shadow">
+                    <h4 className="font-medium text-gray-900">{exam.title}</h4>
+                    <p className="text-sm text-gray-600">{exam.paper_label}</p>
+                    <p className="text-xs text-gray-500">{exam.year} - {exam.month}</p>
+                    <div className="mt-2 text-xs text-gray-500">
+                      {exam.items.length} questions
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Custom Data Dialogs */}
+      <CustomDataDialog
+        isOpen={customDialog.isOpen}
+        onClose={() => setCustomDialog({ isOpen: false, type: 'subject' })}
+        type={customDialog.type}
+        subjectId={parseInt(examData.subject)}
+        onSuccess={handleCustomDataSuccess}
+      />
     </div>
   );
 };

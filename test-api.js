@@ -18,7 +18,7 @@ const testAPI = async () => {
     
     // Test POST /api/exams
     console.log('2. Testing POST /api/exams');
-    // Test with new schema structure
+    // Test with correct schema structure
     const postData = {
       subject: 1,
       grade: 1,
@@ -39,8 +39,7 @@ const testAPI = async () => {
             max_canvas_height: 600,
             options: [],
             solution: {
-              question: 1, // Use a valid question ID
-              rubric: JSON.stringify({
+              rubric: {
                 steps: [
                   {
                     id: 1,
@@ -53,7 +52,7 @@ const testAPI = async () => {
                     points: 5
                   }
                 ]
-              }),
+              },
               givens: '',
               is_published: true
             }
