@@ -55,7 +55,7 @@ export default function MarketingLayout({
             {/* Desktop Navigation */}
             <nav className="hidden lg:flex absolute left-1/2 transform -translate-x-1/2 items-center space-x-8 xl:space-x-14">
               <Link 
-                href="#about"
+                href="/about"
                 className="transition-all duration-200 hover:scale-105 hover:text-[#FFD700]"
                 style={{
                   fontFamily: 'Poppins, sans-serif',
@@ -293,7 +293,7 @@ export default function MarketingLayout({
       </header>
 
       {/* Main content */}
-      <main className="pt-16 lg:pt-25">
+      <main >
         {children}
       </main>
 
