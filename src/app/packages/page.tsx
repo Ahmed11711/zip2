@@ -9,6 +9,7 @@ import { useState } from 'react'
 import { CheckCircle } from "lucide-react"
 import Image from "next/image"
 import type { Metadata } from "next"
+import Link from 'next/link'
 
 // SEO Metadata - Note: In Next.js 13+, metadata must be exported from server components
 // Since this is a client component, we'll handle metadata differently
@@ -69,7 +70,7 @@ const plans = [
 
 const comparisonData = [
   {
-    category: "Tests management",
+    category: "A/B: astest management",
     features: [
       { name: "Test storage limit", starter: true, standard: true, premium: true, customized: true },
       { name: "Test question limit", starter: true, standard: true, premium: true, customized: true },
@@ -240,7 +241,9 @@ export default function PackagesPage() {
               {plans.map((plan, index) => (
                 <article
                   key={index}
-                  className="relative bg-white rounded-2xl md:rounded-3xl border-2 border-gray-200 shadow-lg p-6 md:p-8 transition-all duration-300 hover:scale-105 hover:shadow-xl hover:border-[#5D1555] hover:bg-gray-50 group"
+                  className={`relative rounded-2xl md:rounded-3xl border-2 shadow-lg p-6 md:p-8 transition-all duration-300 hover:scale-105 hover:shadow-xl group ${
+                    plan.name === 'Premium' ? 'bg-[#5D1555] border-[#5D1555] text-white' : 'bg-white border-gray-200 hover:border-[#5D1555] hover:bg-gray-50'
+                  }`}
                   itemScope
                   itemType="https://schema.org/Offer"
                 >
@@ -253,10 +256,10 @@ export default function PackagesPage() {
                   )}
 
                   <div className="text-center mb-6 md:mb-8 pt-4">
-                    <h3 className="text-xl sm:text-2xl font-bold mb-2 text-gray-900 group-hover:text-[#5D1555]" itemProp="name">
+                    <h3 className={`text-xl sm:text-2xl font-bold mb-2 ${plan.name === 'Premium' ? 'text-white' : 'text-gray-900 group-hover:text-[#5D1555]'}`} itemProp="name">
                       {plan.name} Plan
                     </h3>
-                    <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 group-hover:text-[#5D1555]" itemProp="price">
+                    <div className={`text-2xl sm:text-3xl md:text-4xl font-bold ${plan.name === 'Premium' ? 'text-white' : 'text-gray-900 group-hover:text-[#5D1555]'}`} itemProp="price">
                       {plan.price}
                     </div>
                     <meta itemProp="priceCurrency" content="EGP" />
@@ -265,14 +268,16 @@ export default function PackagesPage() {
                   <ul className="space-y-3 md:space-y-4 mb-6 md:mb-8">
                     {plan.features.map((feature, featureIndex) => (
                       <li key={featureIndex} className="flex items-start">
-                        <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 mr-2 sm:mr-3 mt-0.5 flex-shrink-0 text-[#5D1555] group-hover:text-[#6a1a62]" aria-hidden="true" />
-                        <span className="text-xs sm:text-sm text-[#5D1555] group-hover:text-[#6a1a62]">{feature}</span>
+                        <CheckCircle className={`w-4 h-4 sm:w-5 sm:h-5 mr-2 sm:mr-3 mt-0.5 flex-shrink-0 ${plan.name === 'Premium' ? 'text-white' : 'text-[#5D1555] group-hover:text-[#6a1a62]'}`} aria-hidden="true" />
+                        <span className={`${plan.name === 'Premium' ? 'text-white' : 'text-[#5D1555] group-hover:text-[#6a1a62]'} text-xs sm:text-sm`}>{feature}</span>
                       </li>
                     ))}
                   </ul>
 
                   <button 
-                    className="w-full py-3 px-4 sm:py-4 sm:px-6 rounded-xl md:rounded-2xl font-bold text-sm sm:text-base md:text-lg transition-all duration-300 bg-[#F1566A] text-white hover:bg-[#e0455a] hover:scale-105 hover:shadow-lg"
+                    className={`w-full py-3 px-4 sm:py-4 sm:px-6 rounded-xl md:rounded-2xl font-bold text-sm sm:text-base md:text-lg transition-all duration-300 hover:scale-105 hover:shadow-lg ${
+                      plan.name === 'Premium' ? 'bg-white text-[#5D1555] hover:bg-gray-100' : 'bg-[#F1566A] text-white hover:bg-[#e0455a]'
+                    }`}
                     aria-label={`Choose ${plan.name} plan for ${plan.price}`}
                   >
                     Choose Package
@@ -287,7 +292,7 @@ export default function PackagesPage() {
         <section className="px-6 py-16 bg-white" aria-labelledby="comparison-heading">
           <div className="mx-auto max-w-7xl">
             <h2 id="comparison-heading" className="text-3xl sm:text-4xl font-bold text-[#5D1555] text-center mb-12">
-              Detailed Feature Comparison
+              Astest Management
             </h2>
             
             {/* Table Header */}
@@ -335,18 +340,23 @@ export default function PackagesPage() {
                         <div key={plan} className="flex justify-center">
                           {typeof feature[plan] === "boolean" ? (
                             <button
-                              className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-200 ${
-                                feature[plan] 
-                                  ? "bg-[#FFF2F4] hover:bg-[#F1566A] hover:scale-110" 
-                                  : "bg-[#F1566A] hover:bg-[#FFF2F4] hover:scale-110"
+                              className={`group w-12 h-12 rounded-full flex items-center justify-center transition-all duration-200 border-2 ${
+                                feature[plan]
+                                  ? "bg-[#FFF2F4] border-[#F1566A] hover:bg-[#F1566A]"
+                                  : "bg-[#F1566A] border-[#F1566A] hover:opacity-90"
                               }`}
                               onClick={() => toggleFeature(sectionIdx, featureIdx, plan)}
                               aria-label={`${feature.name} is ${feature[plan] ? 'included' : 'not included'} in ${plan} plan. Click to toggle.`}
                             >
                               {feature[plan] ? (
-                                <div className="w-7 h-7 border-[3px] border-[#F1566A] rounded-full transition-all duration-200" />
+                                <svg className="w-6 h-6 text-[#5D1555] group-hover:text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                  <polyline points="20 6 9 17 4 12" />
+                                </svg>
                               ) : (
-                                <div className="w-6 h-6 bg-[#FFF2F4] rounded-sm transform rotate-45 transition-all duration-200" />
+                                <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                  <line x1="18" y1="6" x2="6" y2="18" />
+                                  <line x1="6" y1="6" x2="18" y2="18" />
+                                </svg>
                               )}
                             </button>
                           ) : (
@@ -365,38 +375,49 @@ export default function PackagesPage() {
         </section>
 
         {/* CTA Section */}
-        <section
-          className="mx-6 mb-16 overflow-hidden rounded-3xl bg-gradient-to-br from-[#5D1555] to-[#7D2575] px-8 py-16 text-white shadow-2xl md:px-16"
-          aria-labelledby="cta-heading"
-        >
-          <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2">
-            <div>
-              <h2 id="cta-heading" className="font-serif text-4xl font-bold leading-tight">
-                Create <span className="text-[#F1566A]">Your First</span> Online Test, Quiz, or Exam
-              </h2>
-              <p className="mt-6 text-lg leading-relaxed text-gray-100">
-                Start your teaching journey online with confidence. Our platform gives you the tools to create engaging
-                quizzes and secure exams, share them with students effortlessly, and track every result in real-time.
-              </p>
-              <button
-                className="mt-8 rounded-full bg-white px-8 py-3 font-semibold text-[#5D1555] transition-transform hover:scale-105"
-                aria-label="Sign up now to start creating online exams"
-              >
-                Sign UP Now
-              </button>
-            </div>
-            <div className="relative">
-              <Image
-                src="/online-exam-platform-illustration-with-computer-an.jpg"
-                alt="Online exam platform illustration showing computer screen with quiz interface and study materials"
-                width={500}
-                height={400}
-                className="w-full"
-                loading="lazy"
-              />
-            </div>
-          </div>
-        </section>
+        <section className="h-auto min-h-[400px] md:h-[436px] bg-[#5D1555] relative overflow-hidden rounded-3xl md:rounded-[40px] mx-auto max-w-[1300px] mb-8 px-4 sm:px-6 lg:px-8 py-8 md:py-0">
+  <div className="relative h-full flex flex-col lg:flex-row items-center justify-center lg:justify-between">
+    {/* Text Content - Responsive */}
+    <div className="flex flex-col items-center lg:items-start gap-3 md:gap-4 w-full lg:w-[702px] text-center lg:text-left">
+      <h2 className="font-['PT_Serif_Caption'] font-normal text-2xl sm:text-3xl md:text-4xl lg:text-[40px] leading-tight sm:leading-[1.2] md:leading-[53px] text-[#FFF2DD] w-full lg:w-[499px] max-w-full">
+        Create <span className="text-[#F1566A]">Your First</span> Online Test, Quiz, or Exam
+      </h2>
+      
+      <p className="font-['Poppins'] font-normal text-sm sm:text-base md:text-lg lg:text-[20px] leading-relaxed sm:leading-[1.6] md:leading-[30px] text-[#FFF2DD] w-full lg:w-[702px] max-w-full">
+        Start your teaching journey online with confidence. Our platform gives you the tools to create engaging quizzes and secure exams, share them with students effortlessly, and track every result in real-time.
+      </p>
+
+      {/* Buttons - Responsive */}
+      <div className="flex flex-col sm:flex-row justify-left items-center gap-3 sm:gap-2.5 mt-6 md:mt-8 w-full">
+      <Link href="/signup">
+  <button className="bg-[#FFF2DD] text-[##5D1555] px-8 py-3 rounded-lg text-sm sm:text-base hover:bg-[#FFE0E4] transition-all duration-300">
+    Sign Up Now
+  </button>
+</Link>
+        
+      
+      </div>
+    </div>
+
+    {/* Illustration - Using actual image */}
+    <div className="hidden lg:block w-[400px] xl:w-[500px] h-[280px] xl:h-[350px]">
+      <img 
+        src="/rafiki.png" 
+        alt="Online Test Illustration"
+        className="w-full h-full object-contain"
+      />
+    </div>
+
+    {/* Mobile Illustration */}
+    <div className="lg:hidden mt-8 w-full max-w-[300px] h-[200px]">
+      <img 
+        src="/rafiki.png" 
+        alt="Online Test Illustration"
+        className="w-full h-full object-contain"
+      />
+    </div>
+  </div>
+</section>        
       </main>
     </>
   )

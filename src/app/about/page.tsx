@@ -78,7 +78,7 @@ export default function AboutPage() {
           <div className="flex items-center justify-center">
             <div className="relative h-80 w-80">
               <img
-                src="/spiral-arrow-illustration-purple.jpg"
+                src="/pana.png"
                 alt="Mission illustration"
                 className="h-full w-full object-contain"
               />
