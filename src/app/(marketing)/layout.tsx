@@ -66,7 +66,7 @@ export default function MarketingLayout({
                 About us
               </Link>
               <Link 
-                href="#packages"
+                href="/packages"
                 className="transition-all duration-200 hover:scale-105 hover:text-[#FFD700]"
                 style={{
                   fontFamily: 'Poppins, sans-serif',

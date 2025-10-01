@@ -66,18 +66,18 @@ export default function MarketingLayout({
                 About us
               </Link>
               <Link 
-                href="#packages"
-                className="transition-all duration-200 hover:scale-105 hover:text-[#FFD700]"
+                href="/packages"
+                className="transition-all duration-200 hover:scale-105 hover:text-[/FFD700]"
                 style={{
                   fontFamily: 'Poppins, sans-serif',
                   fontSize: '18px',
-                  color: '#FFF2DD',
+                  color: '/FFF2DD',
                 }}
               >
                 Packages
               </Link>
               <Link 
-                href="#privacy"
+                href="/privacy"
                 className="transition-all duration-200 hover:scale-105 hover:text-[#FFD700]"
                 style={{
                   fontFamily: 'Poppins, sans-serif',
@@ -88,7 +88,7 @@ export default function MarketingLayout({
                 Privacy Policy
               </Link>
               <Link 
-                href="#contact"
+                href="/contact"
                 className="transition-all duration-200 hover:scale-105 hover:text-[#FFD700]"
                 style={{
                   fontFamily: 'Poppins, sans-serif',
@@ -394,4 +394,4 @@ export default function MarketingLayout({
     </footer>
     </div>
   );
-}
+}4801
