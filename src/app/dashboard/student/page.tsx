@@ -27,10 +27,8 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F5F3F0]">
-      <TopNavigation />
 
       <div className="flex flex-1">
-        <SideNavigation />
 
         <main className="flex-1 p-8">
           <div className="max-w-[1400px] mx-auto space-y-8">
