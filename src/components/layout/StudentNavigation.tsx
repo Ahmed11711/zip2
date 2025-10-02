@@ -7,7 +7,8 @@ import { LayoutDashboard, FileText, List, Sparkles, Star, Settings, BarChart3 } 
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/past-papers", label: "Past Papers", icon: FileText },
+  {     href: "/dashboard/past-papers",
+    label: "Past Papers", icon: FileText },
   { href: "/topic-questions", label: "Topic-wise Questions", icon: List },
   { href: "/ask-ai", label: "Ask Ai", icon: Sparkles },
   { href: "/packages", label: "Upgrade Packages", icon: Star },
@@ -62,7 +63,8 @@ export function SideNavigation() {
     { href: "/analytics", icon: BarChart3, label: "Analytics" },
     { href: "/exams", icon: FileText, label: "Exams" },
     { href: "/favorites", icon: Star, label: "Favorites" },
-    { href: "/past-papers", icon: List, label: "Past Papers" },
+    {     href: "/dashboard/past-exams",   icon: List, label: "Past Papers" },    
+
     { href: "/support", icon: Settings, label: "Support" },
   ]
 
