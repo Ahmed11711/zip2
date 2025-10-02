@@ -182,7 +182,7 @@ export default function UpgradePackagesPage() {
                             Most Popular
                           </span>
                         </div>
-                      )}
+                      )}              
 
                       <div className="text-center mb-6 md:mb-8 pt-4">
                         <h3 className={`text-xl sm:text-2xl font-bold mb-2 ${plan.name === 'Premium' ? 'text-white' : 'text-gray-900 group-hover:text-[#6B2D5C]'}`}>

@@ -9,9 +9,9 @@ const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   {     href: "/dashboard/past-papers",
     label: "Past Papers", icon: FileText },
-  { href: "/topic-questions", label: "Topic-wise Questions", icon: List },
-  { href: "/ask-ai", label: "Ask Ai", icon: Sparkles },
-  { href: "/packages", label: "Upgrade Packages", icon: Star },
+    { href: "/dashboard/topic-questions", label: "Topic-wise Questions", icon: List },
+    { href: "/ask-ai", label: "Ask Ai", icon: Sparkles },
+  { href: "upgrade-packages", label: "Upgrade Packages", icon: Star },
 ]
 
 export function TopNavigation() {
@@ -60,10 +60,10 @@ export function SideNavigation() {
 
   const sideItems = [
     { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
-    { href: "/analytics", icon: BarChart3, label: "Analytics" },
+    { href: "/dashboard/topic-questions", icon: BarChart3, label: "topic-questions" },
     { href: "/exams", icon: FileText, label: "Exams" },
     { href: "/favorites", icon: Star, label: "Favorites" },
-    {     href: "/dashboard/past-exams",   icon: List, label: "Past Papers" },    
+    { href: "/dashboard/past-exams",   icon: List, label: "Past Papers" },    
 
     { href: "/support", icon: Settings, label: "Support" },
   ]
