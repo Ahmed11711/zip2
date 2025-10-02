@@ -1,7 +1,4 @@
-// ===================================
-// FILE: app/packages/page.tsx
-// Complete Single File Solution
-// ===================================
+
 
 "use client"
 
@@ -10,10 +7,6 @@ import { CheckCircle } from "lucide-react"
 import Image from "next/image"
 import type { Metadata } from "next"
 import Link from 'next/link'
-
-// SEO Metadata - Note: In Next.js 13+, metadata must be exported from server components
-// Since this is a client component, we'll handle metadata differently
-// For proper metadata export, you might want to keep this in a separate layout or page config
 
 const plans = [
   {
@@ -70,7 +63,7 @@ const plans = [
 
 const comparisonData = [
   {
-    category: "A/B: astest management",
+    category: "Test management", bold: true,
     features: [
       { name: "Test storage limit", starter: true, standard: true, premium: true, customized: true },
       { name: "Test question limit", starter: true, standard: true, premium: true, customized: true },
@@ -78,7 +71,7 @@ const comparisonData = [
     ],
   },
   {
-    category: "Time restrictions",
+    category: "Time restrictions",bold: true,
     features: [
       {
         name: "Time limit per question and entire test",
@@ -98,7 +91,7 @@ const comparisonData = [
     ],
   },
   {
-    category: "Results reliability & proctoring",
+    category: "Results reliability & proctoring",bold: true,
     features: [
       {
         name: "Synchronized access for all respondents",
@@ -126,7 +119,7 @@ const comparisonData = [
     ],
   },
   {
-    category: "Feedback and grading",
+    category: "Feedback and grading",bold: true,
     features: [
       { name: "Automated feedback", starter: true, standard: true, premium: true, customized: true },
       { name: "Grade ranges", starter: false, standard: false, premium: true, customized: true },
@@ -134,7 +127,7 @@ const comparisonData = [
     ],
   },
   {
-    category: "Results",
+    category: "Results",bold: true,
     features: [
       { name: "Test results table", starter: true, standard: true, premium: true, customized: true },
       { name: "Detailed review of respondents' tests", starter: true, standard: true, premium: true, customized: true },
@@ -211,30 +204,19 @@ export default function PackagesPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} 
       />
 
-      <main className="min-h-screen bg-[#FFF2DD]">
-        {/* Hero Section */}
-        <section className="bg-white py-12 px-6">
-          <div className="mx-auto max-w-7xl text-center">
-            <h1 className="font-serif text-4xl font-bold text-[#5D1555] md:text-5xl">
-              Simple Pricing, Powerful Features
-            </h1>
-            <p className="mt-4 text-lg text-gray-700">
-              Choose the plan that fits your study needs. No hidden fees, cancel anytime
-            </p>
-          </div>
-        </section>
+      <main className="min-h-screen bg-[#FFFFFF]">
+     
 
         {/* Pricing Section */}
         <section id="pricing" className="py-12 sm:py-16 md:py-20 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12 md:mb-16">
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-4 md:mb-6">
-                Choose the Right Plan for You
-              </h2>
-              <p className="text-gray-600 max-w-3xl mx-auto text-sm sm:text-base md:text-lg">
-                Flexible packages designed for students, teachers, and schools. Start with any plan and upgrade as you
-                grow.
-              </p>
+            <h1 className="font-serif text-4xl font-bold text-[#1A1A1A] md:text-5xl">
+              Simple Pricing, Powerful Features
+            </h1>
+            <p className="mt-4 text-lg text-gray-700">
+              Choose the plan that fits your study needs. No hidden fees, cancel anytime
+            </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
@@ -276,7 +258,7 @@ export default function PackagesPage() {
 
                   <button 
                     className={`w-full py-3 px-4 sm:py-4 sm:px-6 rounded-xl md:rounded-2xl font-bold text-sm sm:text-base md:text-lg transition-all duration-300 hover:scale-105 hover:shadow-lg ${
-                      plan.name === 'Premium' ? 'bg-white text-[#5D1555] hover:bg-gray-100' : 'bg-[#F1566A] text-white hover:bg-[#e0455a]'
+                      plan.name === 'Premium' ? 'bg-[#F1566A] text-white hover:bg-gray-100' : 'bg-[#F1566A] text-white hover:bg-[#e0455a]'
                     }`}
                     aria-label={`Choose ${plan.name} plan for ${plan.price}`}
                   >
@@ -289,94 +271,89 @@ export default function PackagesPage() {
         </section>
 
         {/* Feature Comparison Table */}
-        <section className="px-6 py-16 bg-white" aria-labelledby="comparison-heading">
-          <div className="mx-auto max-w-7xl">
-            <h2 id="comparison-heading" className="text-3xl sm:text-4xl font-bold text-[#5D1555] text-center mb-12">
-              Astest Management
-            </h2>
-            
-            {/* Table Header */}
-            <div className="mb-12 overflow-x-auto">
-              <div className="grid grid-cols-5 gap-8 px-8 min-w-[800px]">
-                <div className="col-span-1"></div>
-                <div className="text-center">
-                  <h3 className="text-2xl font-bold text-[#5D1555]">Starter</h3>
-                </div>
-                <div className="text-center">
-                  <h3 className="text-2xl font-bold text-[#5D1555]">Standard</h3>
-                </div>
-                <div className="text-center">
-                  <h3 className="text-2xl font-bold text-[#5D1555]">Premium</h3>
-                </div>
-                <div className="text-center">
-                  <h3 className="text-2xl font-bold text-[#5D1555]">Customized</h3>
-                </div>
-              </div>
-            </div>
-
-            {comparisonState.map((section, sectionIdx) => (
-              <div key={sectionIdx} className="mb-16">
-                <h3 className="mb-8 text-3xl font-bold text-[#5D1555] text-center bg-[#FFE0E4] py-4 rounded-2xl">
-                  {section.category}
-                </h3>
-                
-                <div className="space-y-6 overflow-x-auto">
-                  {section.features.map((feature, featureIdx) => (
-                    <div
-                      key={featureIdx}
-                      className={`grid grid-cols-5 gap-8 items-center p-6 rounded-3xl min-w-[800px] ${
-                        feature.highlight ? "bg-[#FFE0E4]" : "bg-gray-50"
-                      }`}
-                    >
-                      {/* Feature Name */}
-                      <div className="col-span-1 pl-4">
-                        <span className="text-lg font-normal text-[#5D1555]">
-                          {feature.name}
-                        </span>
-                      </div>
-
-                      {/* Interactive Columns */}
-                      {(['starter', 'standard', 'premium', 'customized'] as const).map((plan) => (
-                        <div key={plan} className="flex justify-center">
-                          {typeof feature[plan] === "boolean" ? (
-                            <button
-                              className={`group w-12 h-12 rounded-full flex items-center justify-center transition-all duration-200 border-2 ${
-                                feature[plan]
-                                  ? "bg-[#FFF2F4] border-[#F1566A] hover:bg-[#F1566A]"
-                                  : "bg-[#F1566A] border-[#F1566A] hover:opacity-90"
-                              }`}
-                              onClick={() => toggleFeature(sectionIdx, featureIdx, plan)}
-                              aria-label={`${feature.name} is ${feature[plan] ? 'included' : 'not included'} in ${plan} plan. Click to toggle.`}
-                            >
-                              {feature[plan] ? (
-                                <svg className="w-6 h-6 text-[#5D1555] group-hover:text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                  <polyline points="20 6 9 17 4 12" />
-                                </svg>
-                              ) : (
-                                <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                  <line x1="18" y1="6" x2="6" y2="18" />
-                                  <line x1="6" y1="6" x2="18" y2="18" />
-                                </svg>
-                              )}
-                            </button>
-                          ) : (
-                            <span className="text-lg font-semibold text-[#5D1555] px-4 py-2 bg-white rounded-lg">
-                              {feature[plan]}
-                            </span>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
+        <section className="px-6 py-16 bg-white"
+        aria-labelledby="comparison-heading">
+  <div className="mx-auto max-w-7xl">
+    {comparisonState.map((section, sectionIdx) => (
+      <div key={sectionIdx} className="mb-8">
+        <div className="grid grid-cols-5 gap-8 py-4 min-w-[600px]">
+          <div className="col-span-1">
+            <h3 className="text-xl font-bold text-[#5D1555] text-left">
+              {section.category}
+            </h3>
           </div>
-        </section>
+          
+          <div className="text-center">
+            <h3 className="text-2xl font-bold text-[#5D1555]">Starter</h3>
+          </div>
+          <div className="text-center">
+            <h3 className="text-2xl font-bold text-[#5D1555]">Standard</h3>
+          </div>
+          <div className="text-center">
+            <h3 className="text-2xl font-bold text-[#5D1555]">Premium</h3>
+          </div>
+          <div className="text-center">
+            <h3 className="text-2xl font-bold text-[#5D1555]">Customized</h3>
+          </div>
+        </div>
+        
+        {/* Features List */}
+        <div className="space-y-6 overflow-x-auto">
+          {section.features.map((feature, featureIdx) => (
+            <div
+              key={featureIdx}
+              className={`grid grid-cols-5 gap-8 items-center p-6 rounded-3xl min-w-[800px] ${
+                feature.highlight ? "bg-[#FFE0E4]" : "bg-white-50"
+              }`}
+            >
+              {/* Feature Name */}
+              <div className="col-span-1 pl-4">
+                <span className="text-lg font-normal text-[#5D1555]">
+                  {feature.name}
+                </span>
+              </div>
+
+              {/* Interactive Columns */}
+              {(['starter', 'standard', 'premium', 'customized'] as const).map((plan) => (
+                <div key={plan} className="flex justify-center">
+                  {typeof feature[plan] === "boolean" ? (
+                    <button
+                      className={`group w-12 h-12 rounded-full flex items-center justify-center transition-all duration-200 border-2 ${
+                        feature[plan]
+                          ? "bg-[#FFF2F4] border-[#F1566A] hover:bg-[#F1566A]"
+                          : "bg-[#F1566A] border-[#F1566A] hover:opacity-90"
+                      }`}
+                      onClick={() => toggleFeature(sectionIdx, featureIdx, plan)}
+                      aria-label={`${feature.name} is ${feature[plan] ? 'included' : 'not included'} in ${plan} plan. Click to toggle.`}
+                    >
+                      {feature[plan] ? (
+                        <svg className="w-6 h-6 text-[#5D1555] group-hover:text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                      ) : (
+                        <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <line x1="18" y1="6" x2="6" y2="18" />
+                          <line x1="6" y1="6" x2="18" y2="18" />
+                        </svg>
+                      )}
+                    </button>
+                  ) : (
+                    <span className="text-lg font-semibold text-[#5D1555] px-4 py-2 rounded-lg">
+                      {feature[plan]}
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
 
         {/* CTA Section */}
-        <section className="h-auto min-h-[400px] md:h-[436px] bg-[#5D1555] relative overflow-hidden rounded-3xl md:rounded-[40px] mx-auto max-w-[1300px] mb-8 px-4 sm:px-6 lg:px-8 py-8 md:py-0">
-  <div className="relative h-full flex flex-col lg:flex-row items-center justify-center lg:justify-between">
+        <section className="h-auto min-h-[400px] md:h-[436px] bg-[#5D1555] relative overflow-hidden rounded-3xl md:rounded-[40px] mx-auto max-w-[1300px] mb-8 px-4 sm:px-6 lg:px-8 py-8 md:py-0">  <div className="relative h-full flex flex-col lg:flex-row items-center justify-center lg:justify-between">
     {/* Text Content - Responsive */}
     <div className="flex flex-col items-center lg:items-start gap-3 md:gap-4 w-full lg:w-[702px] text-center lg:text-left">
       <h2 className="font-['PT_Serif_Caption'] font-normal text-2xl sm:text-3xl md:text-4xl lg:text-[40px] leading-tight sm:leading-[1.2] md:leading-[53px] text-[#FFF2DD] w-full lg:w-[499px] max-w-full">
@@ -423,7 +400,7 @@ export default function PackagesPage() {
   )
 }
 
-// Note: For proper Next.js 13+ metadata export, you would typically create:
+
 // FILE: app/packages/layout.tsx or app/packages/page.tsx (server component)
 // and export the metadata from there. Since this is a client component,
 // you might want to handle metadata in a parent layout or use next/head

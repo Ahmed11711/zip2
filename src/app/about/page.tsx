@@ -26,7 +26,7 @@ export default function AboutPage() {
           <div>
             <h2 className="text-2xl font-semibold text-[#1A1A1A]">Our Mission</h2>
             <p className="mt-4 text-base leading-relaxed text-[#555555]">
-              At <span className="font-semibold">Astar</span>, we believe that education should be accessible, fair, and
+              At <span className="font-semibold text-[#5D1555]">Astar</span>, we believe that education should be accessible, fair, and
               empowering. Our mission is to provide students, teachers, and schools with a reliable online platform to
               practice and take exams in a secure, easy, and innovative way.
             </p>
@@ -35,11 +35,9 @@ export default function AboutPage() {
 
             <div className="mt-6 space-y-4">
               <div className="flex gap-3">
-                <div className="mt-1 h-5 w-5 flex-shrink-0">
-                  <img src="/arrow-icon.png" alt="" className="h-full w-full object-contain" />
-                </div>
+               
                 <div>
-                  <span className="font-semibold text-[#1A1A1A]">Students</span>
+                  <span className="font-semibold text-[#5D1555]">Students</span>
                   <span className="text-[#555555]">
                     {" "}
                     → Practice with previous exams, objective questions, and instant results.
@@ -48,11 +46,9 @@ export default function AboutPage() {
               </div>
 
               <div className="flex gap-3">
-                <div className="mt-1 h-5 w-5 flex-shrink-0">
-                  <img src="/arrow-icon.png" alt="" className="h-full w-full object-contain" />
-                </div>
+            
                 <div>
-                  <span className="font-semibold text-[#1A1A1A]">Teachers</span>
+                  <span className="font-semibold text-[#5D1555]">Teachers</span>
                   <span className="text-[#555555]">
                     {" "}
                     → Create secure exams, track student progress, and save time with smart tools.
@@ -61,11 +57,9 @@ export default function AboutPage() {
               </div>
 
               <div className="flex gap-3">
-                <div className="mt-1 h-5 w-5 flex-shrink-0">
-                  <img src="/arrow-icon.png" alt="" className="h-full w-full object-contain" />
-                </div>
+              
                 <div>
-                  <span className="font-semibold text-[#1A1A1A]">Schools</span>
+                  <span className="font-semibold text-[#5D1555]">Schools</span>
                   <span className="text-[#555555]">
                     {" "}
                     → Ensure organized assessments, transparent results, and a modern learning experience.
@@ -88,7 +82,7 @@ export default function AboutPage() {
       </div>
 
       {/* Meet Our Team Section */}
-      <div className="bg-[#F5F5F5] px-6 py-16">
+      <div className="bg-[#ffffff] px-6 py-16">
         <div className="mx-auto max-w-7xl">
           <h2 className="text-center font-serif text-3xl font-normal text-[#1A1A1A]">Meet Our Team</h2>
           <p className="mx-auto mt-3 max-w-2xl text-center text-[#555555]">
