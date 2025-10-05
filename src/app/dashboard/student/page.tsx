@@ -8,17 +8,17 @@ import { SubjectsByExamsChart } from "@/components/dashboard/subjects-by-exams-c
 
 export default function DashboardPage() {
   const exams = [
-    { subject: "Physics Exams", score: 47, color: "bg-white" },
-    { subject: "Math Exams", score: 75, color: "bg-[#6B2D5C]", featured: true },
-    { subject: "History Exams", score: 12, color: "bg-white" },
-    { subject: "Art Exams", score: 11, color: "bg-white" },
-    { subject: "Math Exams", score: 75, color: "bg-white" },
+    { subject: "Physics Exams", score: 47, color: "bg-white", textColor: "text-black" },
+    { subject: "Math Exams", score: 75, color: "bg-[#5D1555]", textColor: "text-white", featured: true },
+    { subject: "History Exams", score: 12, color: "bg-white", textColor: "text-black" },
+    { subject: "Art Exams", score: 11, color: "bg-white", textColor: "text-black" },
+    { subject: "Math Exams", score: 75, color: "bg-white", textColor: "text-black" },
   ]
 
   const topicProgress = [
     { topic: "Algebra", score: 95, color: "#6B2D5C" },
     { topic: "Geometry", score: 92, color: "#6B2D5C" },
-    { topic: "Algebra", score: 75, color: "#8B3D7C" },
+    { topic: "Algebra", score: 75, color: "#8B3D7C" }, 
     { topic: "Trigonometry", score: 90, color: "#6B2D5C" },
     { topic: "Calculus", score: 99, color: "#6B2D5C" },
     { topic: "Statistics", score: 80, color: "#8B3D7C" },

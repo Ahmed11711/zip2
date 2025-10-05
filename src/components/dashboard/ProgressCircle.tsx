@@ -49,3 +49,4 @@ export function ProgressCircle({ topic, score, color }: ProgressCircleProps) {
     </div>
   )
 }
+

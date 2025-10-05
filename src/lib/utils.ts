@@ -27,3 +27,4 @@ export function getScoreColor(score: number, total: number): string {
   if (percentage >= 60) return "text-yellow-600"
   return "text-red-600"
 }
+
