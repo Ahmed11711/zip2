@@ -44,7 +44,7 @@ export function Sidebar() {
   const pathname = usePathname()
 
   return (
-    <div className="hidden lg:flex h-full w-64 flex-col bg-white border-r border-[#E5E5E5] shadow-soft">
+    <div className="hidden lg:flex h-full w-50 flex-col bg-white border-r border-[#E5E5E5] shadow-soft">
      
 
       {/* Navigation */}

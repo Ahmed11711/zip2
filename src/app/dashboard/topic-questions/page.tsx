@@ -9,8 +9,8 @@ import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 
 const subjects = [
-  { value: "math", label: "Mathematics" },
   { value: "english", label: "English" },
+  { value: "math", label: "Mathematics" },
   { value: "science", label: "Science" },
   { value: "history", label: "History" },
 ]
@@ -47,10 +47,10 @@ const paperTypes = [
 ]
 
 export default function TopicQuestionsPage() {
-  const [selectedSubject, setSelectedSubject] = useState<string>("")
-  const [selectedTopic, setSelectedTopic] = useState<string>("")
-  const [selectedPaperType, setSelectedPaperType] = useState<string>("")
-  const [questionCount, setQuestionCount] = useState<string>("10")
+  const [selectedSubject, setSelectedSubject] = useState<string>("english")
+  const [selectedTopic, setSelectedTopic] = useState<string>("grammar")
+  const [selectedPaperType, setSelectedPaperType] = useState<string>("mcq")
+  const [questionCount, setQuestionCount] = useState<string>("800")
   const [timerOption, setTimerOption] = useState<string>("with-timer")
 
   const handleStartExam = () => {
@@ -74,143 +74,127 @@ export default function TopicQuestionsPage() {
   const availableTopics = selectedSubject ? topics[selectedSubject as keyof typeof topics] || [] : []
 
   return (
-    <div className="max-w-3xl mx-auto space-y-8">
-      {/* Header */}
-      <div className="text-center space-y-4">
-        <h1 className="text-4xl font-bold text-[#2D2D2D] tracking-tight">Topic-wise Questions</h1>
-        <p className="text-lg text-[#6B6B6B]">
-          Configure your exam settings and start practicing
-        </p>
-      </div>
-
-      {/* Configuration Form */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Exam Configuration</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          {/* Subject Selection */}
-          <div className="space-y-2">
-            <Label htmlFor="subject">Subject *</Label>
-            <Select value={selectedSubject} onValueChange={setSelectedSubject}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select a subject" />
-              </SelectTrigger>
-              <SelectContent>
-                {subjects.map((subject) => (
-                  <SelectItem key={subject.value} value={subject.value}>
-                    {subject.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+    <div className="max-w-10xl mx-auto p-8">
+      {/* Main Card Container - Made bigger */}
+      <Card className="border-0 shadow-lg rounded-[40px]  min-h-[800px] py-18">
+        <CardContent className="p-0">
+          {/* Header - Made bigger */}
+          <div className="text-center mb-20 pt-12">
+            <h1 className="text-4xl font-poppins font-medium text-[#1A1A1A] tracking-wide">
+              English
+            </h1>
           </div>
 
-          {/* Topic Selection */}
-          <div className="space-y-2">
-            <Label htmlFor="topic">Topic *</Label>
-            <Select 
-              value={selectedTopic} 
-              onValueChange={setSelectedTopic}
-              disabled={!selectedSubject}
+          {/* Configuration Form - Horizontal Layout with bigger spacing */}
+          <div className="flex flex-col lg:flex-row gap-20 lg:gap-40 px-12 lg:px-24">
+            {/* Left Column */}
+            <div className="flex-1 space-y-16">
+              {/* Topic Selection - Made bigger */}
+              <div className="flex items-center gap-8">
+                <Label className="text-2xl font-poppins font-medium text-[#1A1A1A] whitespace-nowrap min-w-[80px]">
+                  Topic
+                </Label>
+                <Select value={selectedTopic} onValueChange={setSelectedTopic}>
+                  <SelectTrigger className="w-90 h-18 border-2 border-[#D9D9D9] rounded-[25px] px-8 text-xl font-poppins font-normal text-[#555555]">
+                    <SelectValue placeholder="Select a topic" />
+                  </SelectTrigger>
+                  <SelectContent className="text-xl rounded-[20px]">
+                    {availableTopics.map((topic) => (
+                      <SelectItem key={topic.value} value={topic.value} className="text-xl font-poppins py-4">
+                        {topic.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Paper Type Selection - Made bigger */}
+              <div className="flex items-center gap-8">
+                <Label className="text-2xl font-poppins font-medium text-[#1A1A1A] whitespace-nowrap min-w-[80px]">
+                  Paper
+                </Label>
+                <Select value={selectedPaperType} onValueChange={setSelectedPaperType}>
+                  <SelectTrigger className="w-90 h-18 border-2 border-[#D9D9D9] rounded-[25px] px-8 text-xl font-poppins font-normal text-[#555555]">
+                    <SelectValue placeholder="Select paper type" />
+                  </SelectTrigger>
+                  <SelectContent className="text-xl rounded-[20px]">
+                    {paperTypes.map((type) => (
+                      <SelectItem key={type.value} value={type.value} className="text-xl font-poppins py-4">
+                        {type.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            {/* Right Column */}
+            <div className="flex-1">
+              <div className="space-y-16">
+                {/* Question Count - Made bigger */}
+                <div className="flex items-center gap-2">
+                  <Label className="text-xl font-poppins font-medium text-[#1A1A1A] whitespace-nowrap min-w-[220px]">
+                    Number of Questions
+                  </Label>
+                  <div className="relative">
+                    <Input
+                      type="number"
+                      min="1"
+                      max="900"
+                      value={questionCount}
+                      onChange={(e) => setQuestionCount(e.target.value)}
+                      className="w-28 h-18 border-2 border-[#D9D9D9] rounded-[25px] px-6 text-xl font-poppins font-normal text-[#555555] text-center"
+                    />
+                  </div>
+                </div>
+
+                {/* Timer Options - Made bigger */}
+                <div className="flex items-center gap-2">
+                  <div className="min-w-[20px]"></div> {/* Spacer for alignment */}
+                  <RadioGroup value={timerOption} onValueChange={setTimerOption} className="flex gap-3">
+                    <div className="flex items-center gap-4">
+                      <RadioGroupItem 
+                        value="with-timer" 
+                        id="with-timer" 
+                        className="w-5 h-5 border-2 border-[#5D1555] text-[#5D1555]"
+                      />
+                      <Label 
+                        htmlFor="with-timer" 
+                        className="text-medium font-poppins font-semibold text-[#555555] cursor-pointer"
+                      >
+                        With Timer
+                      </Label>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <RadioGroupItem 
+                        value="stop-timer" 
+                        id="stop-timer" 
+                        className="w-5 h-5 border-2 border-[#5D1555] text-[#5D1555]"
+                      />
+                      <Label 
+                        htmlFor="stop-timer" 
+                        className="text-medium font-poppins font-semibold text-[#555555] cursor-pointer"
+                      >
+                        Stop Timer
+                      </Label>
+                    </div>
+                  </RadioGroup>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Start Exam Button - Made bigger */}
+          <div className="flex justify-center mt-26 pb-14">
+            <Button 
+              onClick={handleStartExam}
+              className="w-80 h-16 bg-[#5D1555] hover:bg-[#4A1144] rounded-[15px] font-poppins font-medium text-2xl text-white shadow-lg"
             >
-              <SelectTrigger>
-                <SelectValue placeholder="Select a topic" />
-              </SelectTrigger>
-              <SelectContent>
-                {availableTopics.map((topic) => (
-                  <SelectItem key={topic.value} value={topic.value}>
-                    {topic.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              Start Exam
+            </Button>
           </div>
-
-          {/* Paper Type Selection */}
-          <div className="space-y-2">
-            <Label htmlFor="paper-type">Paper Type *</Label>
-            <Select value={selectedPaperType} onValueChange={setSelectedPaperType}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select paper type" />
-              </SelectTrigger>
-              <SelectContent>
-                {paperTypes.map((type) => (
-                  <SelectItem key={type.value} value={type.value}>
-                    {type.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Question Count */}
-          <div className="space-y-2">
-            <Label htmlFor="question-count">Number of Questions</Label>
-            <Input
-              id="question-count"
-              type="number"
-              min="1"
-              max="50"
-              value={questionCount}
-              onChange={(e) => setQuestionCount(e.target.value)}
-              placeholder="Enter number of questions"
-            />
-          </div>
-
-          {/* Timer Options */}
-          <div className="space-y-3">
-            <Label>Timer Settings</Label>
-            <RadioGroup value={timerOption} onValueChange={setTimerOption}>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="with-timer" id="with-timer" />
-                <Label htmlFor="with-timer">With Timer</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="stop-timer" id="stop-timer" />
-                <Label htmlFor="stop-timer">Stop Timer</Label>
-              </div>
-            </RadioGroup>
-          </div>
-
-          {/* Start Exam Button */}
-          <Button 
-            onClick={handleStartExam}
-            className="w-full font-semibold text-base"
-            size="lg"
-          >
-            🚀 Start Exam
-          </Button>
         </CardContent>
       </Card>
-
-      {/* Quick Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card>
-          <CardContent className="pt-6">
-            <div className="text-center">
-              <div className="text-2xl font-bold text-primary">1,247</div>
-              <div className="text-sm text-muted-foreground">Total Questions</div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="pt-6">
-            <div className="text-center">
-              <div className="text-2xl font-bold text-accent">89%</div>
-              <div className="text-sm text-muted-foreground">Average Score</div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="pt-6">
-            <div className="text-center">
-              <div className="text-2xl font-bold text-green-600">24</div>
-              <div className="text-sm text-muted-foreground">Completed Exams</div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
     </div>
   )
 }

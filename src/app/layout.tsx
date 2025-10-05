@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { Toaster } from "react-hot-toast";
 import { Footer } from "@/components/layout/Footer";
-import "./globals.css";
+import './globals.css';
+import { Poppins, PT_Serif_Caption } from 'next/font/google';
 
 const inter = Inter({
   subsets: ["latin"],
@@ -62,6 +63,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
+    
     <html lang="en">
       <body
         suppressHydrationWarning={true}
