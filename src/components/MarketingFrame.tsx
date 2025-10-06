@@ -10,7 +10,7 @@ export default function MarketingFrame({ children }: { children: React.ReactNode
   return (
     <div className="min-h-screen bg-white text-neutral-900">
       <header className="sticky top-0 z-40 bg-[#5D1555] border-b border-[#5D1555]">
-        <div className="w-full h-16 lg:h-25 relative">
+<div className="w-full h-16 lg:h-30 relative">
           <div className="container mx-auto px-4 lg:px-6 h-full flex items-center justify-between">
             <Link href="/" className="flex items-center">
               <div className="flex items-center gap-0" style={{ width: '146px', height: '80px' }}>
@@ -26,6 +26,7 @@ export default function MarketingFrame({ children }: { children: React.ReactNode
               <Link href="/packages" className="transition-all duration-200 hover:scale-105 hover:text-[#FFD700]" style={{ fontFamily: 'Poppins, sans-serif', fontSize: '18px', color: '#FFF2DD' }}>Packages</Link>
               <Link href="/privacy-policy" className="transition-all duration-200 hover:scale-105 hover:text-[#FFD700]" style={{ fontFamily: 'Poppins, sans-serif', fontSize: '18px', color: '#FFF2DD' }}>Privacy Policy</Link>
               <Link href="/contact" className="transition-all duration-200 hover:scale-105 hover:text-[#FFD700]" style={{ fontFamily: 'Poppins, sans-serif', fontSize: '18px', color: '#FFF2DD' }}>Contact us</Link>
+              <Link href="/dashboard/data-entry/exams" className="px-4 py-2 bg-[#FFF2DD] rounded-lg transition-all duration-200 hover:bg-[#FFC6CD]" style={{ fontFamily: 'Poppins, sans-serif', fontSize: '18px', color: '#5D1555', fontWeight: 500 }}>Data Entry</Link>
             </nav>
 
             <div className="flex items-center space-x-4 lg:space-x-6">
@@ -55,6 +56,7 @@ export default function MarketingFrame({ children }: { children: React.ReactNode
                   { href: '/packages', label: 'Packages' },
                   { href: '/privacy-policy', label: 'Privacy Policy' },
                   { href: '/contact', label: 'Contact us' },
+                  { href: '/dashboard/data-entry/exams', label: 'Data Entry' },
                 ].map((l) => (
                   <Link key={l.href} href={l.href} className="py-3 transition-all duration-200 hover:text-[#FFD700] hover:pl-4 border-b border-[#6B215A]" onClick={() => setIsMobileMenuOpen(false)} style={{ fontFamily: 'Poppins, sans-serif', fontSize: '18px', color: '#FFF2DD' }}>{l.label}</Link>
                 ))}

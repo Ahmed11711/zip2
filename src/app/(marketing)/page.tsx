@@ -116,8 +116,8 @@ const AstraLandingPage = () => {
   return (
     <div className="min-h-screen bg-white">
       {/* Hero Section */}
-      <section className="relative min-h-screen flex items-center bg-[#5D1555] overflow-hidden">
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 lg:pt-0 lg:pb-20">
+      <section className="relative min-h-screen flex items-center bg-[#5D1555] overflow-hidden pt-0 mt-0">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-0 md:py-0 lg:pt-0 lg:pb-20">
           <div className="grid lg:grid-cols-2 gap-8 md:gap-12 items-center">
             <div className="text-[#FFF2DD] text-center lg:text-left">
               <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-4 md:mb-6">

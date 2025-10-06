@@ -169,7 +169,7 @@ export default function ContactPage() {
                   </svg>
 
                   {/* Person Image */}
-                  <div className="relative z-50 justify-center h-53 w-53">
+                  <div className="relative z-50 flex items-center justify-center h-full w-full">
                     <Image
                       src="/p1.png"
                       alt="Astar customer support representative"
