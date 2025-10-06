@@ -1,53 +1,45 @@
 interface ExamCardProps {
-  subject: string;
-  score: number;
-  isSelected: boolean;
-  onSelect: () => void;
+  subject: string
+  score: number
+  color: string
+  textColor: string
+  featured?: boolean
 }
 
-export function ExamCard({ subject, score, isSelected, onSelect }: ExamCardProps) {
+export function ExamCard({ subject, score, color, textColor, featured = false }: ExamCardProps) {
   return (
     <div
-      onClick={onSelect}
-      className={`rounded-2xl p-6 shadow-sm transition-all duration-300 hover:shadow-md relative overflow-hidden cursor-pointer group
-        ${isSelected ? "bg-[#5D1555] text-white" : "bg-white text-[#1A1A1A] border border-gray-100"}`}
+      className={`${color} rounded-2xl p-6 shadow-sm transition-all duration-300 hover:shadow-md relative overflow-hidden`}
     >
-{/* Arrow Icon with Hover Effects */}
-<div className={`absolute top-6 right-6 transition-all duration-300 w-12 h-12 rounded-full flex items-center justify-center ${
-        isSelected 
-          ? "bg-white text-[#5D1555]" 
-          : "bg-[#5D1555] text-white group-hover:scale-110"
-      }`}>
-        <svg 
-          width="20" 
-          height="20" 
-          viewBox="0 0 24 24" 
-          fill="none" 
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path 
-            d="M7 17L17 7M17 7H7M17 7V17" 
-            stroke="currentColor" 
-            strokeWidth="2.5" 
-            strokeLinecap="round" 
-            strokeLinejoin="round"
-          />
-        </svg>
-      </div>
+      {featured && (
+        <div className="absolute top-4 right-4 w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
+          <svg
+            className="w-4 h-4 text-white"
+            fill="currentColor"
+            viewBox="0 0 20 20"
+          >
+            <path
+              fillRule="evenodd"
+              d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"
+              clipRule="evenodd"
+            />
+          </svg>
+        </div>
+      )}
 
-      <div className="space-y-3 pr-10">
-        <h3 className="text-lg font-semibold font-poppins">
+      <div className="space-y-3">
+        <h3 className={`text-lg font-semibold ${featured ? "text-white" : textColor}`}>
           {subject}
         </h3>
 
-        <div className="text-3xl font-bold font-pt-serif">
-          {score}
+        <div className={`text-3xl font-bold ${featured ? "text-white" : textColor}`}>
+          {score}%
         </div>
 
-        <div className={`text-sm font-poppins ${isSelected ? "text-white/80" : "text-[#707070]"}`}>
-          Let's continue practice
+        <div className="text-sm" style={{ color: "#707070" }}>
+          Let’s continue practice
         </div>
       </div>
     </div>
-  );
+  )
 }
