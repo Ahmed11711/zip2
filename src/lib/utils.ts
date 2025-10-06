@@ -28,3 +28,4 @@ export function getScoreColor(score: number, total: number): string {
   return "text-red-600"
 }
 
+

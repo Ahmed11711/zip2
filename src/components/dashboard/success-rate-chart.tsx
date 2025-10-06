@@ -1,19 +1,24 @@
+
+
+
 "use client"
 
 import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts'
 
 const data = [
   { name: 'Excellent', value: 40, color: '#FF6B7A' },
-  { name: 'Good', value: 30, color: '#FF8B96' },
+  { name: 'Good', value: 30, color: '#FF4D5E' },
   { name: 'Average', value: 20, color: '#FFACB3' },
-  { name: 'Bad', value: 10, color: '#FFD1D5' },
+  { name: 'Bad', value: 10, color: '#FFE5E8' },
 ]
 
-export function SuccessRateChart({ subject }: { subject?: string }) {
+export function SuccessRateChart() {
   return (
-    <div className="space-y-6">
-      <div className="relative h-64">
-        <ResponsiveContainer width="100%" height="100%">
+    <div className="w-full h-full flex items-center justify-center">
+      <div className="flex flex-row items-center justify-center gap-6 sm:gap-8 md:gap-12 w-full px-4">
+        {/* Chart Container */}
+        <div className="relative w-48 h-48 sm:w-56 sm:h-56 md:w-64 md:h-64 flex-shrink-0">
+          <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <defs>
               {/* Gradient definitions for curved effect */}
@@ -39,8 +44,8 @@ export function SuccessRateChart({ subject }: { subject?: string }) {
               cx="50%"
               cy="50%"
               innerRadius={75}
-              outerRadius={100}
-              paddingAngle={5}
+              outerRadius={105}
+              paddingAngle={1.5}
               dataKey="value"
               startAngle={90}
               endAngle={-270}
@@ -55,27 +60,31 @@ export function SuccessRateChart({ subject }: { subject?: string }) {
               ))}
             </Pie>
           </PieChart>
-        </ResponsiveContainer>
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div className="text-center">
-            <div className="text-2xl font-bold text-[#1A1A1A] font-pt-serif">100%</div>
-            <div className="text-sm text-[#6B6B6B] font-poppins">Exams Recorded</div>
+          </ResponsiveContainer>
+          
+          {/* Center Text */}
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <div className="text-center">
+              <div className="text-3xl sm:text-xl md:text-3xl font-bold text-gray-900">100%</div>
+              <div className="text-xs sm:text-sm text-gray-500 mt-1">Exams Recorded</div>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div className="grid grid-cols-2 gap-4">
-        {data.map((item) => (
-          <div key={item.name} className="flex items-center gap-2 font-poppins">
-            <div 
-              className="w-3 h-3 rounded-full" 
-              style={{ background: `url(#${item.name.toLowerCase()}Gradient)`, backgroundColor: item.color }}
-            />
-            <span className="text-sm text-[#1A1A1A]">
-              {item.name}: {item.value}%
-            </span>
-          </div>
-        ))}
+        {/* Legend - Always visible next to chart */}
+        <div className="flex flex-col gap-3 sm:gap-4">
+          {data.map((item) => (
+            <div key={item.name} className="flex items-center gap-2 sm:gap-3">
+              <div 
+                className="w-3 h-3 sm:w-4 sm:h-4 rounded-full flex-shrink-0" 
+                style={{ backgroundColor: item.color }}
+              />
+              <span className="text-sm sm:text-base text-gray-900">
+                {item.name}: {item.value}%
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   )
