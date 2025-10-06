@@ -10,7 +10,7 @@ export default function MarketingFrame({ children }: { children: React.ReactNode
   return (
     <div className="min-h-screen bg-white text-neutral-900">
       <header className="sticky top-0 z-40 bg-[#5D1555] border-b border-[#5D1555]">
-<div className="w-full h-16 lg:h-30 relative">
+        <div className="w-full h-16 lg:h-30 relative">
           <div className="container mx-auto px-4 lg:px-6 h-full flex items-center justify-between">
             <Link href="/" className="flex items-center">
               <div className="flex items-center gap-0" style={{ width: '146px', height: '80px' }}>
@@ -74,7 +74,7 @@ export default function MarketingFrame({ children }: { children: React.ReactNode
         </div>
       </header>
 
-      <main className="min-h-[40vh] py-10 md:py-14">{children}</main>
+      <main className="min-h-[40vh] pb-10 md:pb-14">{children}</main>
 
       <footer className="w-full bg-white">
         <div className="w-full flex flex-col items-center gap-6 md:gap-6" style={{ height: '375px' }}>
@@ -102,9 +102,9 @@ export default function MarketingFrame({ children }: { children: React.ReactNode
           <div className="w-full flex justify-center"><div className="w-full max-w-[1200px]" style={{ borderTop: '0.7px solid #D9D9D9' }} /></div>
           <div className="w-full flex justify-center">
             <div className="w-full max-w-[1200px] flex justify-between" style={{ height: '227px' }}>
-              <div className="flex flex-col gap-4 w-[202px]"><span style={{ color: '#6B4D67', fontSize: '18px' }}>Accounts</span>{['Student login','Teacher login','Content creator Login','School login','Create account'].map((t) => (<Link key={t} href="#" className="font-semibold" style={{ color: '#6B4D67', fontSize: '16px' }}>{t}</Link>))}</div>
-              <div className="flex flex-col gap-4 w-[202px]"><span style={{ color: '#6B4D67', fontSize: '18px' }}>About us</span>{['About us','Success Stories','Our team'].map((t) => (<Link key={t} href="#" className="font-semibold" style={{ color: '#6B4D67', fontSize: '16px' }}>{t}</Link>))}</div>
-              <div className="flex flex-col gap-4 w-[202px]"><span style={{ color: '#6B4D67', fontSize: '18px' }}>Packages</span>{['Starter','Standard','Premium','Unlimited'].map((t) => (<Link key={t} href="#" className="font-semibold" style={{ color: '#6B4D67', fontSize: '16px' }}>{t}</Link>))}</div>
+              <div className="flex flex-col gap-4 w-[202px]"><span style={{ color: '#6B4D67', fontSize: '18px' }}>Accounts</span>{['Student login', 'Teacher login', 'Content creator Login', 'School login', 'Create account'].map((t) => (<Link key={t} href="#" className="font-semibold" style={{ color: '#6B4D67', fontSize: '16px' }}>{t}</Link>))}</div>
+              <div className="flex flex-col gap-4 w-[202px]"><span style={{ color: '#6B4D67', fontSize: '18px' }}>About us</span>{['About us', 'Success Stories', 'Our team'].map((t) => (<Link key={t} href="#" className="font-semibold" style={{ color: '#6B4D67', fontSize: '16px' }}>{t}</Link>))}</div>
+              <div className="flex flex-col gap-4 w-[202px]"><span style={{ color: '#6B4D67', fontSize: '18px' }}>Packages</span>{['Starter', 'Standard', 'Premium', 'Unlimited'].map((t) => (<Link key={t} href="#" className="font-semibold" style={{ color: '#6B4D67', fontSize: '16px' }}>{t}</Link>))}</div>
               <div className="flex flex-col gap-4 w-[249px]"><span style={{ color: '#6B4D67', fontSize: '18px' }}>Contact US</span><div className="flex items-center gap-2"><Phone className="w-6 h-6" style={{ color: '#5D1555' }} /><span className="font-semibold" style={{ color: '#5D1555', fontSize: '16px' }}>01116691033</span></div><div className="flex items-center gap-2"><Mail className="w-6 h-6" style={{ color: '#5D1555' }} /><span className="font-semibold" style={{ color: '#5D1555', fontSize: '16px' }}>mahmoud_ali@astar.click</span></div></div>
             </div>
           </div>
