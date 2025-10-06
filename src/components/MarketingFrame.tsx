@@ -10,7 +10,7 @@ export default function MarketingFrame({ children }: { children: React.ReactNode
   return (
     <div className="min-h-screen bg-white text-neutral-900">
       <header className="sticky top-0 z-40 bg-[#5D1555] border-b border-[#5D1555]">
-        <div className="w-full h-16 lg:h-25 relative">
+<div className="w-full h-16 lg:h-30 relative">
           <div className="container mx-auto px-4 lg:px-6 h-full flex items-center justify-between">
             <Link href="/" className="flex items-center">
               <div className="flex items-center gap-0" style={{ width: '146px', height: '80px' }}>
