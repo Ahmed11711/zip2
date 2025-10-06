@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Clock, Users, Target, BookOpen, FileText, Edit, BarChart3, Mic } from 'lucide-react';
+import { Clock, Users, BookOpen, FileText, Edit, BarChart3, Mic } from 'lucide-react';
 
 interface ExamPreviewProps {
   examData: {

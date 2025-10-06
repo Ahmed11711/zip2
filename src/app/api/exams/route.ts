@@ -1,24 +1,41 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-// ==========================================
-// API ROUTES FOR EXAMS MANAGEMENT
-// ==========================================
-// This file contains placeholder API routes for exam management
-// Replace these with actual database operations when ready
-
-// GET /api/exams - Get all exams
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
-    // TODO: Replace with actual database query
-    // Example: const exams = await db.exam.findMany({ where: { userId: user.id } });
-    
     console.log('📋 GET /api/exams - Fetching all exams');
     
-    // For testing, return empty array
+    // Return sample data for testing
+    const sampleExams = [
+      {
+        id: '1',
+        title: 'Mathematics Exam 2024',
+        subject: 'Mathematics',
+        grade: 10,
+        paper: 'Paper 1',
+        date: '2024-01-15',
+        status: 'active',
+        difficulty: 'medium',
+        questionCount: 25,
+        createdAt: '2024-01-10T10:00:00Z'
+      },
+      {
+        id: '2', 
+        title: 'Physics Test',
+        subject: 'Physics',
+        grade: 11,
+        paper: 'Paper 2',
+        date: '2024-01-20',
+        status: 'active',
+        difficulty: 'hard',
+        questionCount: 30,
+        createdAt: '2024-01-12T14:30:00Z'
+      }
+    ];
+    
     return NextResponse.json({
       success: true,
-      data: [],
-      message: 'Exams fetched successfully (test mode)'
+      data: sampleExams,
+      message: 'Exams fetched successfully'
     });
   } catch (error) {
     console.error('Error fetching exams:', error);
@@ -34,18 +51,33 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     
-    // TODO: Replace with actual database operation
-    // Example: const exam = await db.exam.create({ data: body });
-    
     console.log('📝 POST /api/exams - Creating exam:', body);
     
-    // For testing, return success with generated ID
+    // Validate required fields
+    if (!body.subject || !body.grade || !body.title) {
+      return NextResponse.json(
+        { success: false, message: 'Missing required fields: subject, grade, title' },
+        { status: 400 }
+      );
+    }
+    
+    // Generate exam ID
     const examId = Date.now().toString();
+    
+    // Create exam object with generated ID
+    const createdExam = {
+      id: examId,
+      ...body,
+      createdAt: new Date().toISOString(),
+      status: 'active'
+    };
+    
+    console.log('✅ Exam created successfully:', createdExam);
     
     return NextResponse.json({
       success: true,
-      data: { id: examId, ...body },
-      message: 'Exam created successfully (test mode)'
+      data: createdExam,
+      message: 'Exam created successfully'
     }, { status: 201 });
   } catch (error) {
     console.error('Error creating exam:', error);

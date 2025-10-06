@@ -1,6 +1,6 @@
 // src/app/dashboard/data-entry/page.tsx Data Entry Page
 
-import { Metadata } from 'next';
+// import { Metadata } from 'next';
 import DataEntryClient from './DataEntryClient';
 
 // SEO Metadata (Server Component)

@@ -44,7 +44,7 @@ export default function RecordingQuestionForm() {
     }
   };
 
-  const updateQuestion = (id: string, field: keyof RecordingQuestion, value: any) => {
+  const updateQuestion = (id: string, field: keyof RecordingQuestion, value: string | number | RecordingQuestion['recordingType']) => {
     setQuestions(questions.map(q => {
       if (q.id === id) {
         return { ...q, [field]: field === 'maxDuration' ? Number(value) : value };

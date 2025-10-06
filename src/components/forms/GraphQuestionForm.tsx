@@ -52,7 +52,7 @@ export default function GraphQuestionForm() {
     }
   };
 
-  const updateQuestion = (id: string, field: keyof GraphQuestion, value: any) => {
+  const updateQuestion = (id: string, field: keyof GraphQuestion, value: string | number | GraphQuestion['dataPoints'] | GraphQuestion['graphType']) => {
     setQuestions(questions.map(q => {
       if (q.id === id) {
         return { ...q, [field]: value };
