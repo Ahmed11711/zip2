@@ -11,7 +11,7 @@ const navItems = [
     label: "Past Papers", icon: FileText },
     { href: "/dashboard/topic-questions", label: "Topic-wise Questions", icon: List },
     { href: "/ask-ai", label: "Ask Ai", icon: Sparkles },
-  { href: "upgrade-packages", label: "Upgrade Packages", icon: Star },
+  { href: "/dashboard/upgrade-packages", label: "Upgrade Packages", icon: Star },
 ]
 
 export function TopNavigation() {

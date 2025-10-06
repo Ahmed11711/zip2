@@ -1,10 +1,9 @@
 "use client"
 
 import { useEffect } from "react"
-import dynamic from "next/dynamic"
 import { CheckCircle, Users, Star, ChevronRight, Play } from 'lucide-react'
 import Link from 'next/link';
-import Image from "next/image";
+
 const AstraLandingPage = () => {
   useEffect(() => {
     // Scroll handling removed as it was unused
@@ -114,90 +113,95 @@ const AstraLandingPage = () => {
     },
   ]
 
-  const PricingGrid = dynamic(() => import('@/components/PricingGrid'), { ssr: false });
-
   return (
-    <div className="min-h-screen bg-[#5D1555]">
+    <div className="min-h-screen bg-white">
       {/* Hero Section */}
-       <section className="relative overflow-hidden pt-8"> {/* Added pt-8 to prevent navbar overlap */}
-        <div className="mx-auto max-w-full px-6 md:px-10 py-12 md:py-16 lg:py-0 lg:min-h-[500px] flex items-center">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12 items-center w-full">
-            {/* Left Content */}
-            <div className="flex flex-col gap-12 md:gap-10">
-              {/* Heading and Description */}
-              <div className="flex flex-col gap-3 md:gap-4">
-                <h1 className="font-['Poppins'] text-3xl sm:text-4xl lg:text-[40px] font-semibold leading-[120%] text-[#FFF2DD]">
-                  The <span className="font-semibold text-[#F1566A]">Smart Way</span> to Create, Manage, and Deliver Exams
-                </h1>
-                
-                <p className="font-['Poppins'] text-base sm:text-lg text-white leading-[27px]">
-                Quick to set up and effortless to use, Astar gives you all the tools and features you need to create secure exams for your students just the way you want.
-                </p>
+      <section className="relative min-h-screen flex items-center bg-[#5D1555] overflow-hidden">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 lg:pt-0 lg:pb-20">
+          <div className="grid lg:grid-cols-2 gap-8 md:gap-12 items-center">
+            <div className="text-[#FFF2DD] text-center lg:text-left">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-4 md:mb-6">
+                The Smart Way to Create, Manage, and Deliver Exams
+              </h1>
+
+              <p className="text-base sm:text-lg md:text-xl text-[#FFF2DD] mb-6 md:mb-8 leading-relaxed max-w-2xl mx-auto lg:mx-0">
+                Quick to set up and effortless to use. Astra gives you all the tools and features you need to create
+                secure exams for your students just the way you want.
+              </p>
+
+              <div className="flex flex-col sm:flex-row gap-3 md:gap-4 mb-6 md:mb-8 justify-center lg:justify-start">
+                <button className="bg-[#FFF2DD] text-[#5D1555] px-6 py-3 md:px-8 md:py-4 rounded-xl md:rounded-2xl font-semibold text-base md:text-lg hover:shadow-lg transition-all duration-300 flex items-center justify-center">
+                  Start with School
+                  <ChevronRight className="ml-2 w-4 h-4 md:w-5 md:h-5" />
+                </button>
+
+                <button className="border border-[#FFF2DD] text-[#FFF2DD] px-6 py-3 md:px-8 md:py-4 rounded-xl md:rounded-2xl font-semibold text-base md:text-lg hover:bg-white/10 transition-all duration-300 flex items-center justify-center">
+                  Start as Individual
+                  <Play className="ml-2 w-4 h-4 md:w-5 md:h-5" />
+                </button>
               </div>
 
-              {/* Buttons and Social Proof */}
-              <div className="flex flex-col gap-6">
-                {/* CTA Buttons */}
-                <div className="flex flex-col sm:flex-row items-start gap-3">
-                  <Link
-                    href="/signup?type=school"
-                    className="flex h-[51px] items-center justify-center rounded-[20px] bg-[#FFF2DD] px-6 font-['PT_Serif_Caption'] text-xl font-normal text-[#5D1555] transition-colors hover:bg-white"
-                  >
-                    Start with School
-                  </Link>
-                  <Link
-                    href="/signup?type=individual"
-                    className="flex h-[50px] items-center justify-center rounded-[20px] border border-[#FFF2DD] px-6 font-['PT_Sans_Caption'] text-xl font-normal text-[#FFF2DD] transition-colors hover:bg-white/10"
-                  >
-                    Start as Individual
-                  </Link>
-                </div>
-
-                {/* Social Proof */}
-                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                  {/* User Avatars */}
-                  <div className="flex items-center gap-4">
-                    <div className="flex items-center -space-x-4"> 
-                      <div className="h-10 w-10 rounded-full bg-gradient-to-br from-pink-400 to-purple-500 border-2 border-[#5D1555]" />
-                      <div className="h-10 w-10 rounded-full bg-gradient-to-br from-blue-400 to-cyan-500 border-2 border-[#5D1555]" />
-                      <div className="h-10 w-10 rounded-full bg-gradient-to-br from-green-400 to-emerald-500 border-2 border-[#5D1555]" />
-                      <div className="h-10 w-10 rounded-full bg-gradient-to-br from-orange-400 to-red-500 border-2 border-[#5D1555]" />
-                      <div className="h-10 w-10 rounded-full bg-gradient-to-br from-yellow-400 to-amber-500 border-2 border-[#5D1555]" />
-                      <div className="h-10 w-10 rounded-full bg-gradient-to-br from-indigo-400 to-purple-500 border-2 border-[#5D1555]" />
-                    </div>
-
-                    {/* Trust Badge and Rating */}
-                    <div className="flex flex-col gap-1">
-                      <p className="font-['Poppins'] text-base font-semibold leading-6 text-[#FFF2DD]">
-                        Trusted by 100K+
-                      </p>
-                      <div className="flex items-center gap-2"> {/* Added gap between stars and text */}
-                        {/* Star Rating - Professional spacing */}
-                        <div className="flex items-center gap-1"> {/* Added gap-1 for professional star spacing */}
-                          {[...Array(5)].map((_, i) => (
-                            <Star key={i} className="h-5 w-5 fill-[#FFD500] text-[#FFD500]" />
-                          ))}
-                        </div>
-                        <p className="font-['Poppins'] text-sm font-semibold leading-6 text-[#FFF2DD]">
-                          4.5/5 (5570 reviews)
-                        </p>
-                      </div>
-                    </div>
+              <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start space-y-4 sm:space-y-0 sm:space-x-6">
+                <div className="flex items-center">
+                  <div className="flex -space-x-2">
+                    <div className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 bg-gradient-to-r from-pink-400 to-purple-500 rounded-full border-2 border-white"></div>
+                    <div className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 bg-gradient-to-r from-blue-400 to-cyan-500 rounded-full border-2 border-white"></div>
+                    <div className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 bg-gradient-to-r from-green-400 to-emerald-500 rounded-full border-2 border-white"></div>
+                    <div className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 bg-gradient-to-r from-orange-400 to-red-500 rounded-full border-2 border-white"></div>
                   </div>
+                  <span className="ml-3 text-[#FFF2DD] text-sm sm:text-base">Trusted by 100K+</span>
+                </div>
+                <div className="flex items-center">
+                  <div className="flex text-yellow-400">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} className="w-3 h-3 sm:w-4 sm:h-4 md:w-4 md:h-4 fill-current" />
+                    ))}
+                  </div>
+                  <span className="ml-2 text-[#FFF2DD] text-sm sm:text-base">4.9/5 (5670 reviews)</span>
                 </div>
               </div>
             </div>
 
-            {/* Right Image */}
-            <div className="relative hidden lg:block">
-              <div className="relative h-[450px] w-full"> {/* Slightly reduced height */}
-                <Image
-                  src="/chatgpt.png"
-                  alt="Astar exam monitoring and management interface illustration"
-                  fill
-                  className="object-contain"
-                  priority
-                />
+            <div className="relative mt-8 lg:mt-0">
+              <div className="bg-white/10 backdrop-blur-xl rounded-2xl md:rounded-3xl p-4 sm:p-6 md:p-8 border border-white/20 shadow-2xl max-w-md mx-auto lg:max-w-none">
+                <div className="flex items-center gap-3 md:gap-4 mb-4 md:mb-6">
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
+                    <span className="text-white font-bold text-lg sm:text-xl">A</span>
+                  </div>
+                  <div>
+                    <p className="text-purple-200 text-xs sm:text-sm">Monitoring</p>
+                    <p className="text-white text-xl sm:text-2xl font-bold">Real-time Insights</p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                  <div className="bg-white/10 backdrop-blur-md rounded-xl p-4 sm:p-6 text-center border border-white/10">
+                    <div className="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 bg-gradient-to-r from-blue-400 to-cyan-500 rounded-lg mx-auto mb-2 sm:mb-3 flex items-center justify-center">
+                      <Users className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-white" />
+                    </div>
+                    <p className="text-white text-xl sm:text-2xl font-bold">17</p>
+                    <p className="text-purple-200 text-xs sm:text-sm">Active Students</p>
+                  </div>
+
+                  <div className="bg-white/10 backdrop-blur-md rounded-xl p-4 sm:p-6 text-center border border-white/10">
+                    <p className="text-white text-xl sm:text-2xl md:text-3xl font-bold">4.2m</p>
+                    <p className="text-purple-200 text-xs sm:text-sm">Responses</p>
+                  </div>
+                </div>
+
+                <div className="mt-3 sm:mt-4 bg-white/5 backdrop-blur-sm rounded-xl p-3 sm:p-4 border border-white/10">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-purple-200 text-xs sm:text-sm">Completion Rate</span>
+                    <span className="text-white font-bold text-sm sm:text-base">94%</span>
+                  </div>
+
+                  <div className="w-full bg-white/20 rounded-full h-1.5 sm:h-2">
+                    <div
+                      className="bg-gradient-to-r from-green-400 to-emerald-500 h-1.5 sm:h-2 rounded-full"
+                      style={{ width: "94%" }}
+                    ></div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -317,7 +321,66 @@ const AstraLandingPage = () => {
 
 
 
-<PricingGrid />
+{/* Pricing Section */}
+<section id="pricing" className="py-12 sm:py-16 md:py-20 bg-white">
+  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="text-center mb-12 md:mb-16">
+      <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-4 md:mb-6">Choose the Right Plan for You</h2>
+      <p className="text-gray-600 max-w-3xl mx-auto text-sm sm:text-base md:text-lg">
+        Flexible packages designed for students, teachers, and schools. Start with any plan and upgrade as you
+        grow.
+      </p>
+    </div>
+
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
+      {plans.map((plan, index) => (
+        <div
+          key={index}
+          className="relative bg-white rounded-2xl md:rounded-3xl border-2 border-gray-200 shadow-lg p-6 md:p-8 transition-all duration-300 hover:scale-105 hover:shadow-xl hover:border-[#5D1555] hover:bg-gray-50 group"
+        >
+      
+      
+
+          {plan.popular && (
+            <div className="absolute -top-3 left-2 transform z-20">
+              <span className="bg-[#F1566A] text-white px-4 py-2 rounded-full text-sm font-bold border-2 border-white whitespace-nowrap">
+                Most Popular
+              </span>
+            </div>
+          )}
+
+          <div className="text-center mb-6 md:mb-8 pt-4">
+            <h3 className="text-xl sm:text-2xl font-bold mb-2 text-gray-900 group-hover:text-[#5D1555]">
+              {plan.name} Plan
+            </h3>
+            <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 group-hover:text-[#5D1555]">
+              {plan.price}
+            </div>
+          </div>
+
+          <ul className="space-y-3 md:space-y-4 mb-6 md:mb-8">
+            {plan.features.map((feature, featureIndex) => (
+              <li key={featureIndex} className="flex items-start">
+                <CheckCircle
+                  className="w-4 h-4 sm:w-5 sm:h-5 mr-2 sm:mr-3 mt-0.5 flex-shrink-0 text-[#5D1555] group-hover:text-[#6a1a62]"
+                />
+                <span className="text-xs sm:text-sm text-[#5D1555] group-hover:text-[#6a1a62]">
+                  {feature}
+                </span>
+              </li>
+            ))}
+          </ul>
+
+          <button
+            className="w-full py-3 px-4 sm:py-4 sm:px-6 rounded-xl md:rounded-2xl font-bold text-sm sm:text-base md:text-lg transition-all duration-300 bg-[#F1566A] text-white hover:bg-[#e0455a] hover:scale-105 hover:shadow-lg"
+          >
+            Choose Package
+          </button>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
 
 
 

@@ -21,7 +21,7 @@ export function SubjectsByExamsChart() {
           </div>
           <div className="w-full bg-[#F5F3F0] rounded-full h-2">
             <div 
-              className="bg-[#6B2D5C] h-2 rounded-full transition-all duration-300"
+              className="bg-[#A453DC] h-2 rounded-full transition-all duration-300"
               style={{ width: `${subject.completed}%` }}
             />
           </div>
@@ -34,7 +34,7 @@ export function SubjectsByExamsChart() {
           <span className="text-sm text-[#6B6B6B]">Exams Completed</span>
         </div>
         <div className="flex items-center gap-2">
-          <div className="w-3 h-3 bg-[#E5E3E0] rounded-full" />
+          <div className="w-3 h-3 bg-[#A453DC] rounded-full" />
           <span className="text-sm text-[#6B6B6B]">Exams Pending</span>
         </div>
       </div>

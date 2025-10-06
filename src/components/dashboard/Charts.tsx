@@ -1,6 +1,14 @@
 "use client"
 
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Cell } from 'recharts'
+import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
+
+// Success Rate Donut Chart Data
+const successRateData = [
+  { name: 'Excellent', value: 40, color: '#10b981' },
+  { name: 'Good', value: 30, color: '#3b82f6' },
+  { name: 'Average', value: 20, color: '#f59e0b' },
+  { name: 'Bad', value: 10, color: '#ef4444' },
+]
 
 // Weekly Training Progress Data
 const weeklyProgressData = [
@@ -13,77 +21,53 @@ const weeklyProgressData = [
   { day: 'Sat', hours: 2.1 },
 ]
 
-// Different curved bar shapes
-const CurvedBarShapes = {
-  // Smooth top curve
-  smooth: (props: any) => {
-    const { fill, x, y, width, height } = props;
-    const curve = 8;
-    
-    if (height < curve) {
-      return <rect x={x} y={y} width={width} height={height} fill={fill} />;
-    }
+// Subjects by Exams Data
+const subjectsExamsData = [
+  { subject: 'Math', completed: 8, pending: 3 },
+  { subject: 'English', completed: 6, pending: 2 },
+  { subject: 'Science', completed: 5, pending: 4 },
+  { subject: 'History', completed: 4, pending: 1 },
+]
 
-    const path = `
-      M${x},${y + height}
-      L${x},${y + curve}
-      Q${x},${y} ${x + curve},${y}
-      L${x + width - curve},${y}
-      Q${x + width},${y} ${x + width},${y + curve}
-      L${x + width},${y + height}
-      Z
-    `;
-
-    return <path d={path} fill={fill} />;
-  },
-
-  // Rounded top corners only
-  roundedTop: (props: any) => {
-    const { fill, x, y, width, height } = props;
-    const radius = 8;
-    
-    if (height < radius) {
-      return <rect x={x} y={y} width={width} height={height} fill={fill} />;
-    }
-
-    const path = `
-      M${x},${y + height}
-      L${x},${y + radius}
-      Q${x},${y} ${x + radius},${y}
-      L${x + width - radius},${y}
-      Q${x + width},${y} ${x + width},${y + radius}
-      L${x + width},${y + height}
-      Z
-    `;
-
-    return <path d={path} fill={fill} />;
-  },
-
-  // Wave-like curve
-  wave: (props: any) => {
-    const { fill, x, y, width, height } = props;
-    const waveHeight = 6;
-    
-    if (height < waveHeight * 2) {
-      return <rect x={x} y={y} width={width} height={height} fill={fill} />;
-    }
-
-    const path = `
-      M${x},${y + height}
-      L${x},${y + waveHeight}
-      Q${x + width * 0.25},${y} ${x + width * 0.5},${y + waveHeight}
-      Q${x + width * 0.75},${y + waveHeight * 2} ${x + width},${y + waveHeight}
-      L${x + width},${y + height}
-      Z
-    `;
-
-    return <path d={path} fill={fill} />;
-  }
-};
+export function SuccessRateChart() {
+  return (
+    <div className="w-full h-64">
+      <ResponsiveContainer width="100%" height="100%">
+        <PieChart>
+          <Pie
+            data={successRateData}
+            cx="50%"
+            cy="50%"
+            innerRadius={60}
+            outerRadius={100}
+            paddingAngle={2}
+            dataKey="value"
+          >
+            {successRateData.map((entry, index) => (
+              <Cell key={`cell-${index}`} fill={entry.color} />
+            ))}
+          </Pie>
+          <Tooltip formatter={(value) => [`${value}%`, 'Percentage']} />
+        </PieChart>
+      </ResponsiveContainer>
+      <div className="flex justify-center mt-4 space-x-4">
+        {successRateData.map((item) => (
+          <div key={item.name} className="flex items-center space-x-2">
+            <div 
+              className="w-3 h-3 rounded-full" 
+              style={{ backgroundColor: item.color }}
+            />
+            <span className="text-sm text-[#707070] font-poppins">
+              {item.name} ({item.value}%)
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
 
 export function WeeklyProgressChart() {
-  const maxHours = Math.max(...weeklyProgressData.map(d => d.hours));
-  
   return (
     <div className="w-full h-64 relative">
       {/* Y-axis labels */}
@@ -121,15 +105,16 @@ export function WeeklyProgressChart() {
             />
             
             {/* Y-axis hidden since we have custom labels */}
-            <YAxis hide={true} domain={[0, maxHours + 1]} />
+            <YAxis hide={true} domain={[0, 5]} />
             
-            {/* Custom curved bars - choose the shape you prefer */}
+            {/* Bars with specific colors from your design */}
             <Bar 
               dataKey="hours" 
-              shape={CurvedBarShapes.roundedTop} // Change to .smooth or .wave for different effects
+              radius={[50, 50, 0, 0]}
             >
               {weeklyProgressData.map((entry, index) => {
-                let fillColor = "#FFFFFF";
+                // Assign specific colors based on your design
+                let fillColor = "#FFFFFF"; // Default white
                 if (entry.day === 'Tue') fillColor = "#FFC6CD";
                 if (entry.day === 'Wed') fillColor = "#F1566A";
                 if (entry.day === 'Thu') fillColor = "#FF5268";
@@ -141,15 +126,43 @@ export function WeeklyProgressChart() {
         </ResponsiveContainer>
       </div>
 
-      {/* Tooltip indicator for Wednesday */}
+      {/* Tooltip indicator for Wednesday (94%) */}
       <div className="absolute left-1/2 transform -translate-x-1/2 -top-2 flex flex-col items-center">
         <div className="bg-[#F1566A] rounded-full px-3 py-1 mb-1">
-          <span className="text-white text-[14px] font-poppins font-normal">
-            {Math.round((weeklyProgressData[3].hours / maxHours) * 100)}%
-          </span>
+          <span className="text-white text-[14px] font-poppins font-normal">94%</span>
         </div>
         <div className="w-3 h-3 bg-[#F1566A] transform rotate-45"></div>
       </div>
+    </div>
+  )
+}
+
+export function SubjectsExamsChart() {
+  const chartData = subjectsExamsData.map(item => ({
+    ...item,
+    total: item.completed + item.pending
+  }))
+
+  return (
+    <div className="space-y-4">
+      {chartData.map((subject) => (
+        <div key={subject.subject} className="space-y-2">
+          <div className="flex justify-between text-sm">
+            <span className="font-medium font-poppins">{subject.subject}</span>
+            <span className="text-[#707070] font-poppins">
+              {subject.completed}/{subject.total}
+            </span>
+          </div>
+          <div className="w-full bg-[#E5E3E0] rounded-full h-2">
+            <div 
+              className="bg-[#F1566A] h-2 rounded-full transition-all duration-300"
+              style={{ 
+                width: `${(subject.completed / subject.total) * 100}%` 
+              }}
+            />
+          </div>
+        </div>
+      ))}
     </div>
   )
 }
