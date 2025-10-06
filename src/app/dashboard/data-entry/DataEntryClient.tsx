@@ -952,14 +952,7 @@ const ExamCreator = () => {
                   <button
                     type="button"
                     onClick={() => setCustomDialog({ isOpen: true, type: 'subject' })}
-                    className="flex items-center px-4 py-2 rounded-lg transition-all duration-200 hover:shadow-md"
-                    style={{ 
-                      width: '133px',
-                      height: '35px',
-                      backgroundColor: '#5D1555',
-                      color: 'white',
-                      fontSize: '14px',
-                    }}
+                    className="flex bg-[#5D1555] items-center px-4 py-2 rounded-md text-sm border border-gray-300 hover:bg-gray-50 text-white transition-colors"
                   >
                     <Plus size={16} className="mr-2" />
                     Add Subject
@@ -968,7 +961,7 @@ const ExamCreator = () => {
               </div>
 
               <div className="flex-1">
-                <label className="block text-xl font-medium mb-4" style={{ color: '#1A1A1A', fontFamily: 'Poppins' }}>
+                <label className="block  text-xl font-medium mb-4" style={{ color: '#1A1A1A', fontFamily: 'Poppins' }}>
                   Topic
                 </label>
                 <div className="relative">
@@ -996,14 +989,7 @@ const ExamCreator = () => {
                   <button
                     type="button"
                     onClick={() => setCustomDialog({ isOpen: true, type: 'topic' })}
-                    className="flex items-center px-4 py-2 rounded-lg transition-all duration-200 hover:shadow-md"
-                    style={{ 
-                      width: '133px',
-                      height: '35px',
-                      backgroundColor: '#5D1555',
-                      color: 'white',
-                      fontSize: '14px',
-                    }}
+                    className="flex bg-[#5D1555] items-center px-4 py-2 rounded-md text-sm border border-gray-300 hover:bg-gray-50 text-white transition-colors"
                   >
                     <Plus size={16} className="mr-2" />
                     Add Topic
@@ -1044,14 +1030,7 @@ const ExamCreator = () => {
                   <button
                     type="button"
                     onClick={() => setCustomDialog({ isOpen: true, type: 'grade' })}
-                    className="flex items-center px-4 py-2 rounded-lg transition-all duration-200 hover:shadow-md"
-                    style={{ 
-                      width: '133px',
-                      height: '35px',
-                      backgroundColor: '#5D1555',
-                      color: 'white',
-                      fontSize: '14px',
-                    }}
+                    className="flex items-center bg-[#5D1555] px-4 py-2 rounded-md text-sm border border-gray-300 hover:bg-gray-50 text-white transition-colors"
                   >
                     <Plus size={16} className="mr-2" />
                     Add Grade

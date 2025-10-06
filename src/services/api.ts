@@ -1,7 +1,7 @@
 import axios, { AxiosError } from 'axios';
 
 export const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_BASE_URL || 'https://astar.click/backend/api',
+  baseURL: process.env.NEXT_PUBLIC_API_BASE_URL || 'https://astar.click/backen',
   timeout: 20000,
   withCredentials: false,
   headers: {
@@ -10,7 +10,7 @@ export const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  const defaultBasic = ' Basic YWRtaW46YWRtaW4='; // admin:adminpassword
+  const defaultBasic = btoa('admin:admin'); // admin:adminpassword
   const authHeader = process.env.NEXT_PUBLIC_API_AUTH || defaultBasic;
   config.headers = config.headers ?? {};
   if (!('Authorization' in config.headers)) {
