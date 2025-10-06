@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
-import { Sidebar } from "@/components/layout/Sidebar";
-import { TopNavigation } from "@/components/layout/StudentNavigation";
+import DashboardNav from '@/components/ui/DashboardNav';
+import SiteFooter from '@/components/ui/SiteFooter';
 
 // Export metadata for better SEO
 export const metadata: Metadata = {
@@ -14,13 +14,12 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-background">
-   
-        <main className="flex-1 overflow-auto p-4 lg:p-8">
-          <div className="max-w-7xl mx-auto">
-            {children}
-          </div>
-        </main>
-      </div>
+    <div className="min-h-screen bg-gray-50 flex flex-col">
+      <DashboardNav />
+      <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8 flex-grow">
+        {children}
+      </main>
+      <SiteFooter />
+    </div>
   );
 }

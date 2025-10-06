@@ -200,14 +200,15 @@ const ExamCreator = () => {
     { id: 'MCQ', label: 'MCQ' },
     { id: 'Writing', label: 'Writing' },
     { id: 'Listening', label: 'Listening' },
-    { id: 'Graph', label: 'Graph' }
+    { id: 'Graph', label: 'Graph' },
+    { id: 'Image', label: 'Image' }
   ];
 
   const handleExamDataChange = useCallback((field: keyof ExamData, value: string | number | File | null) => {
     setExamData(prev => ({ ...prev, [field]: value }));
   }, []);
 
-  const handleQuestionChange = useCallback((questionId: number, field: string, value: string | string[] | RubricStep[]) => {
+  const handleQuestionChange = useCallback((questionId: number, field: string, value: string | string[] | RubricStep[] | File | null) => {
     setQuestions(prev => prev.map(q =>
       q.id === questionId
         ? {
@@ -237,6 +238,18 @@ const ExamCreator = () => {
                 id: 1,
                 label: 'Image provided',
                 description: 'Graph/image uploaded for the question',
+                rule: { type: 'check', value: 'image' },
+                points: 10
+              }
+            ]
+          } : {}),
+          ...(field === 'type' && value === 'Image' ? {
+            imageFile: null,
+            rubricSteps: [
+              {
+                id: 1,
+                label: 'Image provided',
+                description: 'Image uploaded for the question',
                 rule: { type: 'check', value: 'image' },
                 points: 10
               }
@@ -681,20 +694,45 @@ const ExamCreator = () => {
             </label>
 
             {/* Special handling for different question types */}
-            {question.type === 'Graph' ? (
+            {question.type === 'Graph' || question.type === 'Image' ? (
               <div className="w-full bg-white rounded-[20px] p-4 mb-3" style={{ minHeight: '120px' }}>
                 <div className="flex flex-col items-start gap-3">
-                  <div className="text-sm text-gray-700">Upload reference/answer image</div>
+                  <div className="text-sm text-gray-700">Upload {question.type === 'Graph' ? 'reference/answer image' : 'question image'}</div>
                   <input
                     type="file"
                     accept="image/*"
                     onChange={(e) => {
                       const file = e.target.files?.[0] || null;
-                      setQuestions(prev => prev.map(q => q.id === question.id ? { ...q, imageFile: file } : q));
+                      if (file) {
+                        // Convert image to base64 string
+                        const reader = new FileReader();
+                        reader.onloadend = () => {
+                          const base64String = reader.result as string;
+                          setQuestions(prev => prev.map(q => 
+                            q.id === question.id ? { 
+                              ...q, 
+                              imageFile: file,
+                              imageString: base64String // Store image as string
+                            } : q
+                          ));
+                        };
+                        reader.readAsDataURL(file);
+                      } else {
+                        setQuestions(prev => prev.map(q => q.id === question.id ? { ...q, imageFile: null, imageString: undefined } : q));
+                      }
                     }}
                   />
                   {question.imageFile && (
                     <div className="text-sm text-green-700">Selected: {question.imageFile.name}</div>
+                  )}
+                  {question.imageFile && (
+                    <div className="mt-2">
+                      <img
+                        src={URL.createObjectURL(question.imageFile)}
+                        alt="Image preview"
+                        className="max-h-40 border rounded-md"
+                      />
+                    </div>
                   )}
                 </div>
               </div>
@@ -734,6 +772,9 @@ const ExamCreator = () => {
                 steps={question.rubricSteps}
                 onChange={(steps) => handleQuestionChange(question.id, 'rubricSteps', steps)}
                 disabled={loading}
+                questionType={question.type}
+                onRecordClick={(questionId) => startRecording(questionId, 'modelAnswer')}
+                questionId={question.id}
               />
             </div>
           )}

@@ -28,72 +28,39 @@ export default function DashboardNav() {
   const isPastExamsPage = pathname === '/dashboard/past-exams';
 
   return (
-    <nav className="relative" style={{ backgroundColor: '#F7F7F7', height: '104px' }}>
-      <div className="w-full h-full flex items-center justify-between px-6">
+    <nav className="relative bg-[#F7F7F7] h-[104px] md:h-[104px]">
+      <div className="w-full h-full flex items-center justify-between px-4 sm:px-6">
         
-
         <Link href="/dashboard/data-entry/exams" className="flex items-center">
-          <div className="flex items-center gap-0" style={{ width: '146px', height: '80px' }}>
-<div className="flex items-center justify-center" style={{ width: '50px', height: '50px' }}>
-  <Image
-    src="/astra-logo.svg"
-    alt="Astra Logo"
-    width={50}
-    height={50}
-    priority
-  />
-</div>
-            
+          <div className="flex items-center">
+            <div className="flex items-center justify-center w-10 h-10 md:w-[50px] md:h-[50px]">
+              <Image
+                src="/astra-logo.svg"
+                alt="Astra Logo"
+                width={50}
+                height={50}
+                priority
+                className="w-full h-full"
+              />
+            </div>
             
             <span 
-              className="ml-2 font-semibold"
-              style={{ 
-                fontFamily: 'Kameron, serif',
-                fontSize: '20px',
-                lineHeight: '24px',
-                color: '#5D1555',
-                width: '66px',
-                height: '24px'
-              }}
+              className="ml-2 font-semibold text-[#5D1555] text-base md:text-xl font-['Kameron',serif]"
             >
               ASTAR
             </span>
           </div>
         </Link>
 
-        <div className="absolute left-1/2 transform -translate-x-1/2">
+        <div className="hidden md:block absolute left-1/2 transform -translate-x-1/2">
           {isCreateExam ? (
-            <div 
-              className="text-center"
-              style={{
-                width: '181px',
-                height: '36px',
-                position: 'absolute',
-                left: 'calc(50% - 181px/2 + 0.5px)',
-                top: '40px'
-              }}
-            >
-              <span 
-                style={{
-                  fontFamily: 'Poppins',
-                  fontStyle: 'normal',
-                  fontWeight: 600,
-                  fontSize: '24px',
-                  lineHeight: '36px',
-                  color: '#1A1A1A'
-                }}
-              >
+            <div className="text-center">
+              <span className="font-semibold text-xl md:text-2xl text-[#1A1A1A] font-['Poppins']">
                 Add New Exam
               </span>
             </div>
           ) : (
-            <div 
-              className="bg-white rounded-[50px] border border-gray-200 shadow-sm"
-              style={{
-                width: '331px',
-                height: '56px',
-              }}
-            >
+            <div className="bg-white rounded-[50px] border border-gray-200 shadow-sm w-[280px] md:w-[331px] h-[56px]">
               <div className="flex items-center p-1 h-full w-full">
                 {/* Dashboard Button */}
                 <Link
