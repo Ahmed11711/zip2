@@ -137,7 +137,7 @@ export default function ResultsPage() {
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-[#FF6B7A]">
-                      Question: {currentQuestion.id:02d} ({currentQuestion.type.toUpperCase()})
+                      Question: {currentQuestion.id} ({currentQuestion.type.toUpperCase()})
                     </CardTitle>
                     <div className="text-[#FF6B7A] font-semibold">
                       Score: {currentQuestion.score}/{currentQuestion.maxScore}
