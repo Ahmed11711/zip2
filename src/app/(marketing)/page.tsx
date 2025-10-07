@@ -89,29 +89,30 @@ const AstraLandingPage = () => {
     },
   ]
 
-  const successStories = [
+   const successStories = [
     {
       type: "Student Success Story",
-      content:
-        "I used Astra to practice with past exams before my finals. The instant feedback and progress tracking helped me identify my weaknesses and strengthen them. I felt more confident and scored higher than ever before!",
-      author: "Salma, Grade 11 Student",
       rating: 5,
+      content:
+        "I used Astar to practice with past exams before my finals. The instant feedback and progress tracking helped me identify my weak areas and study more efficiently. I felt more confident and scored higher than ever before!",
+      author: "Salma, Grade 11 student",
     },
     {
       type: "Teacher Success Story",
-      content:
-        "As a teacher, Astra has transformed the way I manage exams - can easily create objective and essay questions, track each student's progress, and provide targeted feedback. It has reduced my workload and made assessment more meaningful.",
-      author: "Ms. Huda, English Teacher",
       rating: 5,
+      content:
+        "As a teacher, Astar has transformed the way I manage exams. I can easily create objective and subjective questions, share them with students effortlessly, and get instant feedback. It has reduced my workload and made assessments more meaningful.",
+      author: "Ms. Huda, English Teacher",
     },
     {
       type: "School Success Story",
-      content:
-        "Since adopting Astra, our school has been able to run exams for over 500 students simultaneously without any technical issues. The platform has helped streamline our teaching processes, and students now receive instant feedback that helps them improve.",
-      author: "Alhor International School",
       rating: 5,
+      content:
+        "Since adopting Astar, our school has been able to run exams for over 500 students simultaneously without any issues. The platform saved our teachers countless hours and students now receive instant feedback that motivates them to improve.",
+      author: "Al Noor International School",
     },
   ]
+
 
   return (
     <div className="min-h-screen bg-white">
@@ -316,40 +317,45 @@ const AstraLandingPage = () => {
 
 
       {/* Success Stories */}
-      <section className="py-12 sm:py-16 md:py-20 bg-gray-50">
+     <section className="py-12 sm:py-16 md:py-20 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12 md:mb-16">
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-4 md:mb-6">Success Stories</h2>
             <p className="text-gray-600 max-w-3xl mx-auto text-sm sm:text-base md:text-lg">
-              From classrooms to institutions, discover the impact Astra has on learning and assessment.
+              From classrooms to institutions, discover the impact Astar has on learning and assessment.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-            {successStories.map((story, index) => (
-              <div
-                key={index}
-                className={`p-6 md:p-8 rounded-xl md:rounded-2xl border transition-all duration-300 ${
-                  index === 1 ? "bg-[#FFF2DD] border-white" : "bg-white border-gray-200"
-                }`}
-              >
-                <div className="text-[#F1566A] font-semibold text-xs sm:text-sm uppercase tracking-wide mb-3 md:mb-4">
-                  {story.type}
-                </div>
+          {/* Horizontal scrollable container */}
+          <div className="relative">
+            <div className="flex overflow-x-auto gap-6 md:gap-8 pb-4 snap-x snap-mandatory scrollbar-hide">
+              {successStories.map((story, index) => (
+                <div
+                  key={index}
+                  className={`flex-none w-[300px] md:w-[350px] lg:w-[380px] p-6 md:p-8 rounded-xl md:rounded-2xl border transition-all duration-300 snap-center ${
+                    index === 1 ? "bg-[#FFF2DD] border-white" : "bg-white border-gray-200"
+                  }`}
+                >
+                  <div className="text-[#F1566A] font-semibold text-xs sm:text-sm uppercase tracking-wide mb-3 md:mb-4">
+                    {story.type}
+                  </div>
 
-                <div className="flex text-yellow-400 mb-3 md:mb-4">
-                  {[...Array(story.rating)].map((_, i) => (
-                    <Star key={i} className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
-                  ))}
-                </div>
+                  <div className="flex text-yellow-400 mb-3 md:mb-4">
+                    {[...Array(story.rating)].map((_, i) => (
+                      <Star key={i} className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
+                    ))}
+                  </div>
 
-                <p className="text-gray-700 mb-4 md:mb-6 leading-relaxed text-sm sm:text-base">&ldquo;{story.content}&rdquo;</p>
+                  <p className="text-gray-700 mb-4 md:mb-6 leading-relaxed text-sm sm:text-base">
+                    &ldquo;{story.content}&rdquo;
+                  </p>
 
-                <div className="border-t pt-3 md:pt-4">
-                  <p className="font-bold text-[#5D1555] text-sm sm:text-base">— {story.author}</p>
+                  <div className="border-t pt-3 md:pt-4">
+                    <p className="font-bold text-[#5D1555] text-sm sm:text-base">— {story.author}</p>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
       </section>

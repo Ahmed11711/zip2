@@ -157,106 +157,81 @@ export default function ContactPage() {
             </div>
 
             {/* Right Column - Contact Info */}
-            <div className="flex flex-col items-center lg:items-start">
-              {/* Circular Image with Decorative Arcs */}
-              <div className="relative mb-8">
-                <div className="relative h-[300px] w-[300px] md:h-[350px] md:w-[350px] rounded-full bg-[#FFE7EA] p-8">
-                  {/* Decorative Arcs */}
-                  <svg className="absolute inset-0 h-full w-full" viewBox="0 0 350 350">
-                    <circle cx="175" cy="175" r="165" fill="none" stroke="#FF93A1" strokeWidth="12" />
-                    <circle cx="175" cy="175" r="140" fill="none" stroke="#FFC6CD" strokeWidth="12" />
-                    <circle cx="175" cy="175" r="115" fill="none" stroke="#FFE7EA" strokeWidth="12" />
-                  </svg>
+                <div className="flex flex-col items-center">
+            <div className="relative mb-8 w-full max-w-[500px]">
+              <Image
+                src="/cntactframe.png"
+                alt="Astar customer support representative"
+                width={500}
+                height={350}
+                className="w-full h-auto rounded-3xl"
+                priority
+              />
+            </div>
 
-                  {/* Person Image */}
-                  <div className="relative z-50 flex items-center justify-center h-full w-full">
-                    <Image
-                      src="/p1.png"
-                      alt="Astar customer support representative"
-                      fill
-                      className="rounded-full object-cover"
-                    />
-                  </div>
+            {/* Quick Contact */}
+            <div className="w-full max-w-sm space-y-4 mb-8">
+              <h3 className="text-xl font-bold text-gray-900 mb-4">Quick Contact</h3>
+
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-[#FFE7EA] flex items-center justify-center flex-shrink-0">
+                  <Mail className="w-5 h-5 text-[#FF6B7A]" />
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-900">Email:</p>
+                  <p className="text-sm text-gray-600">mahmoud_ali@astar.click</p>
                 </div>
               </div>
 
-              {/* Quick Contact Section */}
-              <div className="w-full space-y-6">
-                <h3 className="text-xl font-semibold text-gray-900">Quick Contact</h3>
-
-                <div className="flex items-start gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100">
-                    <Mail className="h-5 w-5 text-[#5D1555]" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-gray-900">Email:</p>
-                    <a
-                      href="mailto:mahmoud_ali@astar.click"
-                      className="text-gray-600 hover:text-[#F1566A] transition-colors"
-                    >
-                      mahmoud_ali@astar.click
-                    </a>
-                  </div>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-[#FFE7EA] flex items-center justify-center flex-shrink-0">
+                  <Phone className="w-5 h-5 text-[#FF6B7A]" />
                 </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100">
-                    <Phone className="h-5 w-5 text-[#5D1555]" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-gray-900">Phone Number</p>
-                    <a href="tel:+20111669103" className="text-gray-600 hover:text-[#F1566A] transition-colors">
-                      01116691033
-                    </a>
-                  </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-900">Phone Number</p>
+                  <p className="text-sm text-gray-600">0111691033</p>
                 </div>
               </div>
+            </div>
 
-              {/* Follow Us Section */}
-              <div className="mt-8 w-full">
-                <h3 className="text-xl font-semibold text-gray-900 mb-4">Follow Us</h3>
-                <div className="flex gap-4">
-                  <a
-                    href="https://facebook.com/astar"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex h-10 w-10 items-center justify-center rounded-full bg-[#5D1555] text-white transition-transform hover:scale-110"
-                    aria-label="Follow us on Facebook"
-                  >
-                    <Facebook className="h-5 w-5" />
-                  </a>
-                  <a
-                    href="https://youtube.com/astar"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex h-10 w-10 items-center justify-center rounded-full bg-[#5D1555] text-white transition-transform hover:scale-110"
-                    aria-label="Follow us on YouTube"
-                  >
-                    <Youtube className="h-5 w-5" />
-                  </a>
-                  <a
-                    href="https://linkedin.com/company/astar"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex h-10 w-10 items-center justify-center rounded-full bg-[#5D1555] text-white transition-transform hover:scale-110"
-                    aria-label="Follow us on LinkedIn"
-                  >
-                    <Linkedin className="h-5 w-5" />
-                  </a>
-                  <a
-                    href="https://instagram.com/astar"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex h-10 w-10 items-center justify-center rounded-full bg-[#5D1555] text-white transition-transform hover:scale-110"
-                    aria-label="Follow us on Instagram"
-                  >
-                    <Instagram className="h-5 w-5" />
-                  </a>
-                </div>
+            {/* Follow Us */}
+            <div className="w-full max-w-sm">
+              <h3 className="text-xl font-bold text-gray-900 mb-4">Follow Us</h3>
+              <div className="flex gap-3">
+                <a
+                  href="#"
+                  className="w-10 h-10 rounded-full bg-[#5D1555] hover:bg-[#4A1044] flex items-center justify-center transition-colors"
+                  aria-label="Facebook"
+                >
+                  <Facebook className="w-5 h-5 text-white" />
+                </a>
+                <a
+                  href="#"
+                  className="w-10 h-10 rounded-full bg-[#5D1555] hover:bg-[#4A1044] flex items-center justify-center transition-colors"
+                  aria-label="YouTube"
+                >
+                  <Youtube className="w-5 h-5 text-white" />
+                </a>
+                <a
+                  href="#"
+                  className="w-10 h-10 rounded-full bg-[#5D1555] hover:bg-[#4A1044] flex items-center justify-center transition-colors"
+                  aria-label="LinkedIn"
+                >
+                  <Linkedin className="w-5 h-5 text-white" />
+                </a>
+                <a
+                  href="#"
+                  className="w-10 h-10 rounded-full bg-[#5D1555] hover:bg-[#4A1044] flex items-center justify-center transition-colors"
+                  aria-label="Instagram"
+                >
+                  <Instagram className="w-5 h-5 text-white" />
+                </a>
               </div>
             </div>
           </div>
         </div>
+      </div>
+
 
         {/* CTA Section */}
           <section className="h-auto min-h-[400px] md:h-[436px] bg-[#5D1555] relative overflow-hidden rounded-3xl md:rounded-[40px] mx-auto max-w-[1300px] mb-8 px-4 sm:px-6 lg:px-8 py-8 md:py-0">

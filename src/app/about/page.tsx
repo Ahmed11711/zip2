@@ -1,6 +1,11 @@
 import { Button } from "@/components/ui/button"
 import Link from 'next/link';
-
+import Image from 'next/image';
+import { Metadata } from 'next';
+export const metadata: Metadata = {
+  title: 'Astra | About',
+  description: 'Learn more about Astra, our mission, and the team behind it',
+};
 export default function AboutPage() {
   return (
     <div className="min-h-screen bg-white">
@@ -82,7 +87,7 @@ export default function AboutPage() {
       </div>
 
       {/* Meet Our Team Section */}
-      <div className="bg-[#ffffff] px-6 py-16">
+   <div className="bg-[#ffffff] px-2 py-10">
         <div className="mx-auto max-w-7xl">
           <h2 className="text-center font-serif text-3xl font-normal text-[#1A1A1A]">Meet Our Team</h2>
           <p className="mx-auto mt-3 max-w-2xl text-center text-[#555555]">
@@ -96,10 +101,12 @@ export default function AboutPage() {
                 key={member.name}
                 className="flex flex-col items-center rounded-lg bg-white p-6 text-center shadow-sm"
               >
-                <img
-                  src={`/.jpg?height=200&width=200&query=${member.name}`}
+                <Image
+                  src={member.image || "/placeholder.svg"}
                   alt={member.name}
-                  className="h-40 w-40 rounded-lg object-cover"
+                  width={160}
+                  height={160}
+                  className="h-50 w-40 rounded-lg object-cover"
                 />
                 <h3 className="mt-4 text-lg font-semibold text-[#5D1555]">{member.name}</h3>
                 <p className="text-sm font-medium text-[#1A1A1A]">{member.role}</p>
@@ -163,41 +170,49 @@ const teamMembers = [
     name: "Ahmed Hassan",
     role: "Chief Executive Officer (CEO)",
     description: "With 12 years of experience in leadership and strategic development",
+    image: "/ahmedhassan.png",
   },
   {
     name: "Ahmed Ali",
     role: "Lead Software Engineer",
     description: "8+ years in full-stack development",
+    image: "/ahmedali.png",
   },
   {
     name: "Ali Mostafa",
     role: "Content Writer & Exam Specialist",
     description: "10 years of experience in academic content writing",
+    image: "/aliimo.png",
   },
   {
     name: "Omar Khaled",
     role: "Head of Education & Exams",
     description: "Over 12 years in educational technology and exam design",
+    image: "/omarkhaled.png",
   },
   {
     name: "Mahmoud Youssef",
     role: "Education Specialist",
     description: "A former teacher with 8 years of experience in curriculum design and academic assessment",
+    image: "/mohyoussef.png",
   },
   {
     name: "Karim Fathy",
     role: "Technical Support Lead",
     description:
       "With 6 years of technical support expertise, Karim seamlessly user experience by solving issues quickly",
+    image: "/karimfathy.png",
   },
   {
     name: "Mohamed Farouk",
     role: "Full-Stack Developer",
     description: "A passionate developer with 7 years of experience in both front-end and back-end technologies",
+    image: "/mohamedfaro.png",
   },
   {
     name: "Yousef El-Masry",
     role: "Data Scientist",
     description: "Expert in data analysis and machine learning with 8 years of experience",
+    image: "/youssmasry.png",
   },
 ]
