@@ -218,7 +218,16 @@ const AstraLandingPage = () => {
       </section>
 
       {/* Stats Section */}
- <section className="py-12 sm:py-16 md:py-20 bg-[#FFF5E9] relative">
+   <section className="py-12 sm:py-16 md:py-20 bg-[#FFF5E9] relative overflow-hidden">
+        <div className="absolute bottom-0 left-0 w-48 h-48 md:w-56 md:h-56 lg:w-64 lg:h-64">
+          <Image
+            src="/shape.png"
+            alt="Decorative circles with checkmark"
+            fill
+            className="object-contain"
+          />
+        </div>
+
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center mb-8 md:mb-12">
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-3 md:mb-4">
@@ -226,42 +235,27 @@ const AstraLandingPage = () => {
             </h2>
           </div>
 
-          <div className="flex flex-col lg:flex-row items-center justify-center lg:justify-between">
-            {/* Decorative image - hidden on mobile, shown on lg and up */}
-            <div className="hidden lg:flex items-center justify-center mr-8 lg:mr-16 mb-8 lg:mb-0">
-              <div className="relative w-48 h-48 md:w-56 md:h-56">
-                <Image
-                  src="/shape.png"
-                  alt="Decorative circles with checkmark"
-                  fill
-                  className="object-contain"
-                />
-              </div>
-            </div>
-
-            {/* Stats grid with responsive layout */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-8 md:gap-12 lg:gap-16 w-full lg:w-auto">
-              {[
-                { number: "50,000+", label: "Students" },
-                { number: "500+", label: "Schools" },
-                { number: "100,000+", label: "Exams Conducted" },
-              ].map((stat, index) => (
-                <div key={index} className="flex flex-col sm:flex-row items-center">
-                  <div className="text-center px-4 sm:px-6 md:px-8">
-                    <div className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-1 sm:mb-2 font-serif">
-                      {stat.number}
-                    </div>
-                    <div className="text-gray-700 text-sm sm:text-base md:text-lg">{stat.label}</div>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-8 md:gap-12 lg:gap-16">
+            {[
+              { number: "50,000+", label: "Students" },
+              { number: "500+", label: "Schools" },
+              { number: "100,000+", label: "Exams Conducted" },
+            ].map((stat, index) => (
+              <div key={index} className="flex flex-col sm:flex-row items-center">
+                <div className="text-center px-4 sm:px-6 md:px-8">
+                  <div className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-1 sm:mb-2 font-serif">
+                    {stat.number}
                   </div>
-                  {/* Pink vertical divider line for horizontal layout, hidden on mobile */}
-                  {index < 2 && (
-                    <div className="hidden sm:block w-px h-12 sm:h-16 md:h-20 bg-pink-400 mx-4 sm:mx-6 md:mx-8"></div>
-                  )}
-                  {/* Pink horizontal divider line for mobile layout */}
-                  {index < 2 && <div className="sm:hidden w-16 h-px bg-pink-400 my-4"></div>}
+                  <div className="text-gray-700 text-sm sm:text-base md:text-lg">{stat.label}</div>
                 </div>
-              ))}
-            </div>
+                {/* Pink vertical divider line for horizontal layout, hidden on mobile */}
+                {index < 2 && (
+                  <div className="hidden sm:block w-px h-12 sm:h-16 md:h-20 bg-pink-400 mx-4 sm:mx-6 md:mx-8"></div>
+                )}
+                {/* Pink horizontal divider line for mobile layout */}
+                {index < 2 && <div className="sm:hidden w-16 h-px bg-pink-400 my-4"></div>}
+              </div>
+            ))}
           </div>
         </div>
       </section>
