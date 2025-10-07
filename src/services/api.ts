@@ -1,7 +1,7 @@
 import axios, { AxiosError } from 'axios';
 
 export const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_BASE_URL || 'https://astar.click/backend',
+  baseURL: process.env.NEXT_PUBLIC_API_BASE_URL || 'https://api.astar.click/',
   timeout: 20000,
   withCredentials: false,
   headers: {
