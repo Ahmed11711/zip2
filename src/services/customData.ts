@@ -19,7 +19,7 @@ export interface CustomTopic {
 }
 
 export async function createCustomSubject(data: CustomSubject): Promise<{ id: number }> {
-  const res = await api.post('/api/subjects/', data);
+  const res = await api.post('/api/auth/subjects/', data);
   return res.data;
 }
 

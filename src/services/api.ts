@@ -10,7 +10,7 @@ export const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  const defaultBasic = btoa('admin:admin'); // admin:adminpassword
+  const defaultBasic =`Basic ${ btoa('admin:admin')}`; // admin:adminpassword
   const authHeader = process.env.NEXT_PUBLIC_API_AUTH || defaultBasic;
   config.headers = config.headers ?? {};
   if (!('Authorization' in config.headers)) {
