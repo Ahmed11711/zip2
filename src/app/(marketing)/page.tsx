@@ -142,25 +142,38 @@ const AstraLandingPage = () => {
           </button>
         </div>
 
-        {/* Social Proof */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 lg:gap-6 xl:gap-8">
-          <div className="flex -space-x-3 lg:-space-x-4 xl:-space-x-5">
-            {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div key={i} className="w-10 h-10 lg:w-12 lg:h-12 xl:w-14 xl:h-14 rounded-full bg-gradient-to-br from-purple-400 to-pink-500 border-2 border-[#5D1555]" />
-            ))}
-          </div>
-          <div className="flex flex-col gap-1 lg:gap-2">
-            <p className="text-[#FFF2DD] font-semibold text-base lg:text-lg xl:text-xl">Trusted by 100K+</p>
-            <div className="flex items-center gap-2 lg:gap-3 xl:gap-4">
-              <div className="flex gap-1 lg:gap-2">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="w-4 h-4 lg:w-5 lg:h-5 xl:w-6 xl:h-6 fill-[#FFD500] text-[#FFD500]" />
-                ))}
-              </div>
-              <span className="text-[#FFF2DD] text-sm lg:text-base xl:text-lg">4.5/5 (5570 reviews)</span>
-            </div>
-          </div>
-        </div>
+      {/* Social Proof with Images */}
+<div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 lg:gap-6 xl:gap-8">
+  <div className="flex -space-x-3 lg:-space-x-4 xl:-space-x-5">
+    {[
+      "/p3.png",
+      "/p6.png", 
+      "/p5.png",
+      "/p4.png",
+      "/p2.png",
+      "/p1.png"
+    ].map((userImg, i) => (
+      <div key={i} className="relative w-10 h-10 lg:w-12 lg:h-12 xl:w-14 xl:h-14 rounded-full overflow-hidden">
+        <img 
+          src={userImg}
+          alt={`User ${i + 1}`}
+          className="w-full h-full object-cover"
+        />
+      </div>
+    ))}
+  </div>
+  <div className="flex flex-col gap-1 lg:gap-2">
+    <p className="text-[#FFF2DD] font-semibold text-base lg:text-lg xl:text-xl">Trusted by 100K+</p>
+    <div className="flex items-center gap-2 lg:gap-3 xl:gap-4">
+      <div className="flex gap-1 lg:gap-2">
+        {[...Array(5)].map((_, i) => (
+          <Star key={i} className="w-4 h-4 lg:w-5 lg:h-5 xl:w-6 xl:h-6 fill-[#FFD500] text-[#FFD500]" />
+        ))}
+      </div>
+      <span className="text-[#FFF2DD] text-sm lg:text-base xl:text-lg">4.5/5 (5570 reviews)</span>
+    </div>
+  </div>
+</div>
       </div>
 
       {/* Right Image  */}
@@ -317,7 +330,7 @@ const AstraLandingPage = () => {
 
 
       {/* Success Stories */}
-     <section className="py-12 sm:py-16 md:py-20 bg-gray-50">
+     <section className="py-12 sm:py-16 md:py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12 md:mb-16">
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-4 md:mb-6">Success Stories</h2>
