@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Swal from "sweetalert2";
-import { useRegister, RegisterProvider } from "../RegisterContext";
+import { useRegister, RegisterProvider } from "../../RegisterContext";
 import { api } from "@/services/api";
 
 function SubmitInner() {
