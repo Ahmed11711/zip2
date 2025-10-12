@@ -1,26 +1,33 @@
-import { Metadata } from 'next';
-import { Sidebar } from "@/components/layout/Sidebar";
-import { TopNavigation } from "@/components/layout/StudentNavigation";
+"use client";
 
-// Export metadata for better SEO
-export const metadata: Metadata = {
-  title: 'Astra | Dashboard',
-  description: 'Manage your exams, grades, and learning materials',
-};
+import { usePathname } from "next/navigation";
+import { TopNavigation } from "@/components/layout/StudentNavigation";
+import ChatSidebar from "@/components/layout/ChatSidebar";
+import { Sidebar } from "@/components/layout/Sidebar";
 
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
+  const isAiChatPage = pathname?.includes("/student-dashboard/ask-ai");
+
   return (
     <div className="min-h-screen bg-background">
-      <TopNavigation />
-      <div className="flex h-[calc(100vh-73px)]">
-        <Sidebar />
-        <main className="flex-1 overflow-auto p-4 lg:p-8">
-          <div className="max-w-7xl mx-auto">
-            {children}
+      <div className="flex flex-col md:flex-row h-[calc(100vh-0px)]">
+        {/* Responsive sidebar width */}
+        <div className="w-full md:w-48 lg:w-52 xl:w-56 md:min-h-screen flex-shrink-0">
+          {isAiChatPage ? <ChatSidebar /> : <Sidebar />}
+        </div>
+        
+        {/* Main content area */}
+        <main className="flex-1 min-w-0"> 
+          <TopNavigation />
+          <div className="overflow-auto p-4 lg:p-6 h-[calc(100vh-80px)]">
+            <div className="max-w-7xl mx-auto w-full">
+              {children}
+            </div>
           </div>
         </main>
       </div>

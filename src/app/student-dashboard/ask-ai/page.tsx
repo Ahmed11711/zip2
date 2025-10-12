@@ -119,37 +119,7 @@ export default function AskAIPage() {
 
   return (
     <div className="flex flex-1">
-      {/* Left Sidebar - Conversations */}
-      <div className="w-80 bg-white border-r border-[#E5E3E0] shadow-soft">
-        <div className="p-6 border-b border-border">
-          <h2 className="text-xl font-bold text-foreground">Chats</h2>
-        </div>
-
-        <div className="overflow-y-auto h-[calc(100vh-80px)]">
-          {conversations.map((conversation) => (
-            <button
-              key={conversation.id}
-              onClick={() => setActiveConversation(conversation.id)}
-              className={cn(
-                "w-full p-4 text-left hover:bg-muted transition-colors border-b border-border",
-                activeConversation === conversation.id ? "bg-[#6B2D5C] text-white" : "text-foreground",
-              )}
-            >
-              <div className="font-medium truncate">{conversation.title}</div>
-              {conversation.messages.length > 0 && (
-                <div
-                  className={cn(
-                    "text-sm mt-1 truncate",
-                    activeConversation === conversation.id ? "text-white/80" : "text-muted-foreground",
-                  )}
-                >
-                  {conversation.messages[conversation.messages.length - 1].content}
-                </div>
-              )}
-            </button>
-          ))}
-        </div>
-      </div>
+  
 
       {/* Main Chat Area */}
       <div className="flex-1 flex flex-col">
@@ -158,16 +128,14 @@ export default function AskAIPage() {
           <h1 className="text-2xl font-bold text-foreground">
             {currentConversation?.title || "Select a conversation"}
           </h1>
-        </div>
 
-        {/* Messages */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-4">
+               <div className="flex-1 overflow-y-auto p-6 space-y-4">
           {currentConversation?.messages.map((msg) => (
             <div key={msg.id} className={cn("flex", msg.isUser ? "justify-end" : "justify-start")}>
               <div
                 className={cn(
                   "max-w-[70%] rounded-xl p-4",
-                  msg.isUser ? "bg-muted text-foreground" : "bg-white border border-border text-foreground",
+                  msg.isUser ? "bg-muted text-foreground" : "bg-white  border-border text-foreground",
                 )}
               >
                 <div className="whitespace-pre-wrap">{msg.content}</div>
@@ -201,31 +169,33 @@ export default function AskAIPage() {
 
         {/* Message Input */}
         <div className="p-6 border-t border-border bg-white">
-          <div className="relative rounded-full p-[3px] bg-gradient-to-r from-[#6B2D5C] via-[#A855F7] to-[#EC4899]">
-            <div className="flex items-center gap-3 bg-white rounded-full px-4 py-2">
-              <Button variant="ghost" size="icon" className="shrink-0">
-                <Paperclip className="h-5 w-5 text-muted-foreground" />
-              </Button>
+          <div className="flex items-center gap-3 border border-border rounded-lg px-4 py-2">
+         
 
-              <Input
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                placeholder="ASK Ai Here Anything"
-                onKeyPress={(e) => e.key === "Enter" && handleSendMessage()}
-                className="flex-1 border-0 focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent"
-              />
-
-              <Button
-                onClick={handleSendMessage}
-                disabled={!message.trim()}
-                size="icon"
-                className="bg-gradient-to-r from-[#6B2D5C] to-[#A855F7] hover:opacity-90 text-white rounded-full shrink-0"
-              >
-                <Send className="h-4 w-4" />
-              </Button>
-            </div>
+            <Input
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder="ASK Ai Here Anything"
+              onKeyPress={(e) => e.key === "Enter" && handleSendMessage()}
+              className="flex-1 border-0 focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent"
+            />
+   <Button variant="ghost" size="icon" className="shrink-0">
+              <Paperclip className="h-5 w-5 text-muted-foreground" />
+            </Button>
+            <Button
+              onClick={handleSendMessage}
+              disabled={!message.trim()}
+              size="icon"
+              className="bg-gradient-to-r from-[#6B2D5C] to-[#A855F7] hover:opacity-90 text-white rounded-lg shrink-0"
+            >
+              <Send className="h-4 w-4" />
+            </Button>
           </div>
         </div>
+        </div>
+
+       
+   
       </div>
     </div>
   )
