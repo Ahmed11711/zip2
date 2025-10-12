@@ -6,12 +6,12 @@ import { Logo } from "./logo"
 import { LayoutDashboard, FileText, List, Sparkles, Star, Settings, BarChart3 } from 'lucide-react'
 
 const navItems = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  {     href: "/dashboard/past-papers",
+  { href: "/student-dashboard", label: "Dashboard", icon: LayoutDashboard },
+  {     href: "/student-dashboard/past-papers",
     label: "Past Papers", icon: FileText },
-    { href: "/dashboard/topic-questions", label: "Topic-wise Questions", icon: List },
-    { href: "/ask-ai", label: "Ask Ai", icon: Sparkles },
-  { href: "/dashboard/upgrade-packages", label: "Upgrade Packages", icon: Star },
+    { href: "/student-dashboard/topic-questions", label: "Topic-wise Questions", icon: List },
+    { href: "/student-dashboard/ask-ai", label: "Ask Ai", icon: Sparkles },
+  { href: "/student-dashboard/upgrade-packages", label: "Upgrade Packages", icon: Star },
 ]
 
 export function TopNavigation() {

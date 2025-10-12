@@ -3,6 +3,7 @@
 import React, { useState, useCallback } from 'react';
 import { useLookups } from '@/hooks/useLookups';
 import { fetchTopics } from '@/services/lookups';
+import { useRouter } from 'next/navigation';
 import Swal from 'sweetalert2';
 import {
   Plus,
@@ -903,13 +904,13 @@ const ExamCreator = () => {
   return (
     <div className="min-h-screen bg-gray-50" dir="ltr">
       <div className="max-w-6xl mx-auto px-6 pt-6">
-        <button
-          onClick={() => window.history.back()}
-          className="text-sm text-gray-600 hover:text-gray-900"
-          aria-label="Go back"
-        >
-          ← Back
-        </button>
+     <button
+      onClick={() => window.location.href = "/dashboard/past-exams"}
+      className="text-sm text-gray-600 hover:text-gray-900"
+      aria-label="Go back"
+    >
+      ← Back
+    </button>
       </div>
       <main className="max-w-6xl mx-auto px-6 py-8">
         {/* Main Container */}

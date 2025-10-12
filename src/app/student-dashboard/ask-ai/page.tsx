@@ -107,11 +107,7 @@ export default function AskAIPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5F3F0]">
-      <TopNavigation />
 
-      <div className="flex flex-1">
-        <SideNavigation />
 
         <div className="flex flex-1">
           {/* Left Sidebar - Conversations */}
@@ -237,9 +233,9 @@ export default function AskAIPage() {
           </div>
           </div>
         </div>
-      </div>
+     
 
-      <Footer />
-    </div>
+      
+
   )
 }
