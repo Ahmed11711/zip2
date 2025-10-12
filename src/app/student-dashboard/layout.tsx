@@ -16,9 +16,20 @@ export default function DashboardLayout({
   return (
     <div className="min-h-screen bg-background">
       <div className="flex flex-col md:flex-row h-[calc(100vh-0px)]">
-        {/* Responsive sidebar width */}
-        <div className="w-full md:w-48 lg:w-52 xl:w-56 md:min-h-screen flex-shrink-0">
-          {isAiChatPage ? <ChatSidebar /> : <Sidebar />}
+        {/* Responsive sidebar with logo space */}
+        <div className="w-full md:w-48 lg:w-52 xl:w-56 md:min-h-screen flex-shrink-0 flex flex-col">
+          {/* Logo space */}
+          <div className="h-18 flex items-center justify-center bg-[#F7F7F7] p-4">
+    <img 
+      src="/astra-logo.svg" 
+      alt="Astar Logo" 
+      className="max-h-12 max-w-32 object-contain"
+    />
+  </div>
+          {/* Sidebar content */}
+          <div className="flex-1">
+            {isAiChatPage ? <ChatSidebar /> : <Sidebar />}
+          </div>
         </div>
         
         {/* Main content area */}

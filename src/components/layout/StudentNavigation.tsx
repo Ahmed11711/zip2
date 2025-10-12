@@ -78,7 +78,7 @@ export function SideNavigation() {
           <Link
             key={item.href}
             href={item.href}
-            className={`w-10 h-10 rounded-lg flex items-center justify-center transition-colors ${
+            className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
               isActive ? "bg-[#6B2D5C] text-white" : "text-[#6B6B6B] hover:bg-[#FAF9F7]"
             }`}
             title={item.label}
@@ -89,7 +89,7 @@ export function SideNavigation() {
       })}
 
       <div className="mt-auto">
-        <button className="w-10 h-10 rounded-lg flex items-center justify-center text-[#6B6B6B] hover:bg-[#FAF9F7] transition-colors">
+        <button className="w-10 h-10 rounded-full flex items-center justify-center text-[#6B6B6B] hover:bg-[#FAF9F7] transition-colors">
           <Settings className="w-5 h-5" />
         </button>
       </div>
