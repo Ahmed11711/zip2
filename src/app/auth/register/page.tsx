@@ -41,7 +41,7 @@ function Navbar() {
               <span className="text-white font-bold text-sm">A</span>
             </div>
           </div>
-          <span className="text-xl font-semib old text-white">ASTAR</span>
+          <span className="text-xl font-semibold text-white">ASTAR</span>
         </div>
       </div>
 
@@ -50,12 +50,18 @@ function Navbar() {
         {/* Navigation Links */}
         <div className="flex items-center space-x-2">
           {/* Home Button */}
-          <button className="text-white hover:text-gray-200 transition-colors px-3 py-2 rounded-lg hover:bg-white/10 font-medium text-sm">
+          <button 
+            onClick={() => window.location.href = '/'}
+            className="text-white hover:text-gray-200 transition-colors px-3 py-2 rounded-lg hover:bg-white/10 font-medium text-sm"
+          >
             Home
           </button>
           
           {/* Login Button */}
-          <button className="text-white hover:text-gray-200 transition-colors px-3 py-2 rounded-lg hover:bg-white/10 font-medium text-sm">
+          <button 
+            onClick={() => window.location.href = '/auth/login'}
+            className="text-white hover:text-gray-200 transition-colors px-3 py-2 rounded-lg hover:bg-white/10 font-medium text-sm"
+          >
             Login
           </button>
         </div>
@@ -117,10 +123,22 @@ function Navbar() {
         <div className="flex flex-col space-y-4">
           {/* Mobile Navigation Links */}
           <div className="flex flex-col space-y-2">
-            <button className="text-white hover:text-gray-200 transition-colors px-4 py-2 text-left hover:bg-white/10 rounded-lg font-medium">
+            <button 
+              onClick={() => {
+                window.location.href = '/';
+                setIsMenuOpen(false);
+              }}
+              className="text-white hover:text-gray-200 transition-colors px-4 py-2 text-left hover:bg-white/10 rounded-lg font-medium"
+            >
               Home
             </button>
-            <button className="text-white hover:text-gray-200 transition-colors px-4 py-2 text-left hover:bg-white/10 rounded-lg font-medium">
+            <button 
+              onClick={() => {
+                window.location.href = '/auth/login';
+                setIsMenuOpen(false);
+              }}
+              className="text-white hover:text-gray-200 transition-colors px-4 py-2 text-left hover:bg-white/10 rounded-lg font-medium"
+            >
               Login
             </button>
           </div>
@@ -391,9 +409,5 @@ function Step1Inner() {
 }
 
 export default function Step1() {
-  return (
-    <RegisterProvider>
-      <Step1Inner />
-    </RegisterProvider>
-  );
+  return <Step1Inner />;
 }

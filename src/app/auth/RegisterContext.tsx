@@ -11,6 +11,13 @@ type RegisterData = {
   confirm_password?: string
   educational_details?: Record<string, any>
   package_selection?: string
+  role?: string
+  student_type?: string
+  educational_stage?: string
+  subject_ids?: string[]
+  school_name?: string
+  contact_email?: string
+  plan?: string
 }
 
 type RegisterContextType = {

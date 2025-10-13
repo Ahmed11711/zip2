@@ -8,7 +8,7 @@ export default function Dashboard() {
 
   // Redirect to student dashboard by default
   useEffect(() => {
-    router.push('/dashboard/student');
+    router.push('/student-dashboard/student');
   }, [router]);
 
   return (

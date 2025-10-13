@@ -1,0 +1,202 @@
+"use client"
+
+import { useState } from "react"
+import { Button } from "@/components/ui/button/index"
+import { Input } from "@/components/ui/input"
+import { Badge } from "@/components/ui/badge"
+import { cn } from "@/lib/utils"
+import { Send, Paperclip, ThumbsUp, ThumbsDown } from "lucide-react"
+
+interface ChatMessage {
+  id: string
+  content: string
+  isUser: boolean
+  timestamp: Date
+  reviewed?: boolean
+}
+
+interface ChatConversation {
+  id: string
+  title: string
+  messages: ChatMessage[]
+}
+
+const mockConversations: ChatConversation[] = [
+  {
+    id: "1",
+    title: "Math Question",
+    messages: [
+      { id: "1", content: "How do I solve quadratic equations?", isUser: true, timestamp: new Date() },
+      {
+        id: "2",
+        content:
+          "To solve quadratic equations, you can use the quadratic formula: x = (-b ± √(b²-4ac)) / 2a\n\nStep 1: Identify coefficients a, b, and c\nStep 2: Substitute into the formula\nStep 3: Simplify",
+        isUser: false,
+        timestamp: new Date(),
+        reviewed: true,
+      },
+    ],
+  },
+  {
+    id: "2",
+    title: "English Task",
+    messages: [
+      { id: "3", content: "What is the difference between metaphor and simile?", isUser: true, timestamp: new Date() },
+      {
+        id: "4",
+        content:
+          "Great question! Here's the difference:\n\nMetaphor: Direct comparison without using 'like' or 'as'\nExample: 'Life is a journey'\n\nSimile: Comparison using 'like' or 'as'\nExample: 'Life is like a journey'",
+        isUser: false,
+        timestamp: new Date(),
+        reviewed: false,
+      },
+    ],
+  },
+  {
+    id: "3",
+    title: "This Exam is a diff",
+    messages: [],
+  },
+  {
+    id: "4",
+    title: "A statement write",
+    messages: [],
+  },
+  {
+    id: "5",
+    title: "Math Method",
+    messages: [],
+  },
+  {
+    id: "6",
+    title: "Difficult Question",
+    messages: [],
+  },
+]
+
+export default function AskAIPage() {
+  const [activeConversation, setActiveConversation] = useState<string>("1")
+  const [message, setMessage] = useState("")
+  const [conversations, setConversations] = useState(mockConversations)
+
+  const currentConversation = conversations.find((c) => c.id === activeConversation)
+
+  const handleSendMessage = () => {
+    if (!message.trim()) return
+
+    const newMessage: ChatMessage = {
+      id: Date.now().toString(),
+      content: message,
+      isUser: true,
+      timestamp: new Date(),
+    }
+
+    setConversations((prev) =>
+      prev.map((conv) =>
+        conv.id === activeConversation ? { ...conv, messages: [...conv.messages, newMessage] } : conv,
+      ),
+    )
+
+    setMessage("")
+
+    // Simulate AI response
+    setTimeout(() => {
+      const aiResponse: ChatMessage = {
+        id: (Date.now() + 1).toString(),
+        content: "I understand your question. Let me help you with a detailed explanation...",
+        isUser: false,
+        timestamp: new Date(),
+        reviewed: Math.random() > 0.5,
+      }
+
+      setConversations((prev) =>
+        prev.map((conv) =>
+          conv.id === activeConversation ? { ...conv, messages: [...conv.messages, aiResponse] } : conv,
+        ),
+      )
+    }, 1000)
+  }
+
+  return (
+    <div className="flex flex-1">
+  
+
+      {/* Main Chat Area */}
+      <div className="flex-1 flex flex-col">
+        {/* Chat Header */}
+        <div className="p-6 border-b border-border bg-white">
+          <h1 className="text-2xl font-bold text-foreground">
+            {currentConversation?.title || "Select a conversation"}
+          </h1>
+
+               <div className="flex-1 overflow-y-auto p-6 space-y-4">
+          {currentConversation?.messages.map((msg) => (
+            <div key={msg.id} className={cn("flex", msg.isUser ? "justify-end" : "justify-start")}>
+              <div
+                className={cn(
+                  "max-w-[70%] rounded-xl p-4",
+                  msg.isUser ? "bg-muted text-foreground" : "bg-white  border-border text-foreground",
+                )}
+              >
+                <div className="whitespace-pre-wrap">{msg.content}</div>
+
+                {!msg.isUser && (
+                  <div className="mt-4 space-y-3">
+                    {/* Review Status */}
+                    <div className="flex items-center gap-2">
+                      {msg.reviewed ? (
+                        <Badge className="bg-[#FF6B7A] text-white hover:bg-[#FF6B7A]/80">Reviewed by Teacher</Badge>
+                      ) : (
+                        <Badge variant="destructive">Not Reviewed by Teacher yet</Badge>
+                      )}
+                    </div>
+
+                    {/* Thumbs up/down */}
+                    <div className="flex items-center gap-2">
+                      <Button variant="ghost" size="sm">
+                        <ThumbsUp className="h-4 w-4" />
+                      </Button>
+                      <Button variant="ghost" size="sm">
+                        <ThumbsDown className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Message Input */}
+        <div className="p-6 border-t border-border bg-white">
+          <div className="flex items-center gap-3 border border-border rounded-lg px-4 py-2">
+         
+
+            <Input
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder="ASK Ai Here Anything"
+              onKeyPress={(e) => e.key === "Enter" && handleSendMessage()}
+              className="flex-1 border-0 focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent"
+            />
+   <Button variant="ghost" size="icon" className="shrink-0">
+              <Paperclip className="h-5 w-5 text-muted-foreground" />
+            </Button>
+            <Button
+              onClick={handleSendMessage}
+              disabled={!message.trim()}
+              size="icon"
+              className="bg-gradient-to-r from-[#6B2D5C] to-[#A855F7] hover:opacity-90 text-white rounded-lg shrink-0"
+            >
+              <Send className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+        </div>
+
+       
+   
+      </div>
+    </div>
+  )
+}
