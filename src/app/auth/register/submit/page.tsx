@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Swal from "sweetalert2";
-import { useRegister, RegisterProvider } from "../../RegisterContext";
+import { useRegister } from "../../RegisterContext";
 import { api } from "@/services/api";
 
 function SubmitInner() {
@@ -11,58 +11,77 @@ function SubmitInner() {
   const { data, reset } = useRegister();
 
   useEffect(() => {
+    console.log("Final registration data:", data); // ✅ log here safely
+
     async function register() {
       try {
-        // Ensure all required fields are included and have values
-        if (!data.email || !data.password || !data.confirm_password || 
-            !data.first_name || !data.last_name || !data.role) {
-          await Swal.fire({ 
-            icon: 'error', 
-            title: 'Missing information', 
-            text: 'Please complete all required fields before submitting' 
+        if (
+          !data.email ||
+          !data.password ||
+          !data.confirm_password ||
+          !data.first_name ||
+          !data.last_name ||
+          !data.role
+        ) {
+          await Swal.fire({
+            icon: "error",
+            title: "Missing information",
+            text: "Please complete all required fields before submitting",
           });
-          router.replace('/auth/register');
+          router.replace("/auth/register");
           return;
         }
-        
-        // Structure the payload according to the API schema
+
         const payload = {
           email: data.email,
           password: data.password,
           confirm_password: data.confirm_password,
           first_name: data.first_name,
           last_name: data.last_name,
-          profile: {
+         
             role: data.role,
             student_type: data.student_type || "individual",
             educational_stage: data.educational_stage || "primary",
             subject_ids: data.subject_ids || [],
             phone: "",
             locale: "en",
-            school_id: data.school_name || ""
-          },
+            school_id: data.school_name || "",
+          
           subscription: {
-            plan: data.plan || "starter"
-          }
+            plan: data.plan || "starter",
+          },
         };
-        
+
         console.log("Submitting registration data:", payload);
-        await api.post('/api/auth/register/', payload);
-        await Swal.fire({ icon: 'success', title: 'Welcome to ASTAR', text: 'Your account has been created successfully' });
+        await api.post("/api/auth/register/", payload);
+
+        await Swal.fire({
+          icon: "success",
+          title: "Welcome to ASTAR",
+          text: "Your account has been created successfully",
+        });
+
         reset();
-        router.replace('/dashboard');
+        router.replace("/dashboard");
       } catch (e: any) {
         console.error("Registration error:", e);
         const errorResponse = e?.response?.data || {};
         const errorMessage = Object.entries(errorResponse)
-          .map(([field, errors]) => `${field}: ${Array.isArray(errors) ? errors.join(', ') : errors}`)
-          .join('\n');
-        
-        const msg = errorMessage || e?.message || 'Please review your details';
-        await Swal.fire({ icon: 'error', title: 'Registration failed', text: msg });
-        router.replace('/auth/register');
+          .map(([field, errors]) =>
+            `${field}: ${Array.isArray(errors) ? errors.join(", ") : errors}`
+          )
+          .join("\n");
+
+        const msg = errorMessage || e?.message || "Please review your details";
+        await Swal.fire({
+          icon: "error",
+          title: "Registration failed",
+          text: msg,
+        });
+        router.replace("/auth/register");
       }
     }
+
     register();
   }, [data, reset, router]);
 
@@ -78,11 +97,5 @@ function SubmitInner() {
 }
 
 export default function SubmitRegister() {
-  return (
-    <RegisterProvider>
-      <SubmitInner />
-    </RegisterProvider>
-  );
+  return <SubmitInner />;
 }
-
-

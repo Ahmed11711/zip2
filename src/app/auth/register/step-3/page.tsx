@@ -361,9 +361,5 @@ function Step3Inner() {
 }
 
 export default function Step3() {
-  return (
-    <RegisterProvider>
-      <Step3Inner />
-    </RegisterProvider>
-  );
+  return <Step3Inner />;
 }

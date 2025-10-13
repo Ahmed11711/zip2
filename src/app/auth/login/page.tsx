@@ -17,24 +17,26 @@ function Navbar() {
           <div className="flex-shrink-0 flex items-center">
             <div className="flex items-center space-x-3">
               {/* Logo Image */}
-              <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center shadow-sm">
-                <img 
-                  src="/logo.png" // Replace with your actual logo path
-                  alt="Astar Logo" 
-                  className="w-8 h-8 object-contain"
-                  onError={(e) => {
-                    // Fallback if logo image doesn't exist
-                    e.currentTarget.style.display = 'none';
-                    e.currentTarget.nextSibling.style.display = 'block';
-                  }}
-                />
-                {/* Fallback logo */}
-                <div 
-                  className="w-8 h-8 bg-[#5D1555] rounded-sm hidden"
-                  style={{ display: 'none' }}
-                ></div>
-              </div>
-              <span className="text-2xl font-bold text-white">ASTAR</span>
+            <div className="w-12 h-12 rounded-lg flex items-center justify-center">
+            <img 
+              src="/astra-logo.svg" // Replace with your actual logo path
+              alt="Astar Logo" 
+              className="w-full h-full object-contain"
+              onError={(e) => {
+                // Fallback if logo image doesn't exist
+                e.currentTarget.style.display = 'none';
+                const fallback = e.currentTarget.nextElementSibling;
+                if (fallback) (fallback as HTMLElement).style.display = 'block';
+              }}
+            />
+            {/* Fallback logo - Only shows if main image fails */}
+            <div 
+              className="w-full h-full bg-[#5D1555] rounded-lg hidden flex items-center justify-center"
+            >
+              <span className="text-white font-bold text-sm">A</span>
+            </div>
+          </div>
+              <span className="text-xl font-bold text-white">ASTAR</span>
             </div>
           </div>
 

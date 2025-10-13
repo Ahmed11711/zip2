@@ -405,9 +405,5 @@ function Step4Inner() {
 }
 
 export default function Step4() {
-  return (
-    <RegisterProvider>
-      <Step4Inner />
-    </RegisterProvider>
-  );
+  return <Step4Inner />;
 }

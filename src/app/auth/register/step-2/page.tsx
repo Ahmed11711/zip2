@@ -22,7 +22,7 @@ function Navbar() {
       <div className="flex-shrink-0 flex items-center">
         <div className="flex items-center space-x-3">
           {/* Logo Image Container */}
-          <div className="w-12 h-12 rounded-lg flex items-center justify-center">
+            <div className="w-12 h-12 rounded-lg flex items-center justify-center">
             <img 
               src="/astra-logo.svg" // Replace with your actual logo path
               alt="Astar Logo" 
@@ -405,9 +405,5 @@ function Step2Inner() {
 }
 
 export default function Step2() {
-  return (
-    <RegisterProvider>
-      <Step2Inner />
-    </RegisterProvider>
-  );
+  return <Step2Inner />;
 }
