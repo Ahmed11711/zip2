@@ -1,0 +1,295 @@
+{
+  "version": 3,
+  "pages404": true,
+  "caseSensitive": false,
+  "basePath": "",
+  "redirects": [
+    {
+      "source": "/:path+/",
+      "destination": "/:path+",
+      "internal": true,
+      "statusCode": 308,
+      "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/:path*",
+      "headers": [
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "X-XSS-Protection",
+          "value": "0"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ],
+      "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
+    }
+  ],
+  "rewrites": {
+    "beforeFiles": [],
+    "afterFiles": [],
+    "fallback": []
+  },
+  "dynamicRoutes": [
+    {
+      "page": "/api/exams/[id]",
+      "regex": "^/api/exams/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/exams/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/exam/[subject]/[topic]",
+      "regex": "^/exam/([^/]+?)/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPsubject": "nxtPsubject",
+        "nxtPtopic": "nxtPtopic"
+      },
+      "namedRegex": "^/exam/(?<nxtPsubject>[^/]+?)/(?<nxtPtopic>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/exam-results/[subject]/[topic]",
+      "regex": "^/exam\\-results/([^/]+?)/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPsubject": "nxtPsubject",
+        "nxtPtopic": "nxtPtopic"
+      },
+      "namedRegex": "^/exam\\-results/(?<nxtPsubject>[^/]+?)/(?<nxtPtopic>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/student-dashboard/results/[id]",
+      "regex": "^/student\\-dashboard/results/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/student\\-dashboard/results/(?<nxtPid>[^/]+?)(?:/)?$"
+    }
+  ],
+  "staticRoutes": [
+    {
+      "page": "/",
+      "regex": "^/(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/(?:/)?$"
+    },
+    {
+      "page": "/_not-found",
+      "regex": "^/_not\\-found(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/_not\\-found(?:/)?$"
+    },
+    {
+      "page": "/about",
+      "regex": "^/about(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/about(?:/)?$"
+    },
+    {
+      "page": "/auth/login",
+      "regex": "^/auth/login(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/auth/login(?:/)?$"
+    },
+    {
+      "page": "/auth/register",
+      "regex": "^/auth/register(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/auth/register(?:/)?$"
+    },
+    {
+      "page": "/auth/register/step-2",
+      "regex": "^/auth/register/step\\-2(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/auth/register/step\\-2(?:/)?$"
+    },
+    {
+      "page": "/auth/register/step-3",
+      "regex": "^/auth/register/step\\-3(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/auth/register/step\\-3(?:/)?$"
+    },
+    {
+      "page": "/auth/register/step-4",
+      "regex": "^/auth/register/step\\-4(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/auth/register/step\\-4(?:/)?$"
+    },
+    {
+      "page": "/auth/register/submit",
+      "regex": "^/auth/register/submit(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/auth/register/submit(?:/)?$"
+    },
+    {
+      "page": "/contact",
+      "regex": "^/contact(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/contact(?:/)?$"
+    },
+    {
+      "page": "/dashboard/data-entry",
+      "regex": "^/dashboard/data\\-entry(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard/data\\-entry(?:/)?$"
+    },
+    {
+      "page": "/dashboard/data-entry/exams",
+      "regex": "^/dashboard/data\\-entry/exams(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard/data\\-entry/exams(?:/)?$"
+    },
+    {
+      "page": "/dashboard/data-entry/overview",
+      "regex": "^/dashboard/data\\-entry/overview(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard/data\\-entry/overview(?:/)?$"
+    },
+    {
+      "page": "/dashboard/past-exams",
+      "regex": "^/dashboard/past\\-exams(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard/past\\-exams(?:/)?$"
+    },
+    {
+      "page": "/favicon.ico",
+      "regex": "^/favicon\\.ico(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/favicon\\.ico(?:/)?$"
+    },
+    {
+      "page": "/manifest.webmanifest",
+      "regex": "^/manifest\\.webmanifest(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/manifest\\.webmanifest(?:/)?$"
+    },
+    {
+      "page": "/packages",
+      "regex": "^/packages(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/packages(?:/)?$"
+    },
+    {
+      "page": "/privacy-policy",
+      "regex": "^/privacy\\-policy(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/privacy\\-policy(?:/)?$"
+    },
+    {
+      "page": "/robots.txt",
+      "regex": "^/robots\\.txt(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/robots\\.txt(?:/)?$"
+    },
+    {
+      "page": "/sitemap.xml",
+      "regex": "^/sitemap\\.xml(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/sitemap\\.xml(?:/)?$"
+    },
+    {
+      "page": "/student-dashboard",
+      "regex": "^/student\\-dashboard(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/student\\-dashboard(?:/)?$"
+    },
+    {
+      "page": "/student-dashboard/ask-ai",
+      "regex": "^/student\\-dashboard/ask\\-ai(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/student\\-dashboard/ask\\-ai(?:/)?$"
+    },
+    {
+      "page": "/student-dashboard/past-papers",
+      "regex": "^/student\\-dashboard/past\\-papers(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/student\\-dashboard/past\\-papers(?:/)?$"
+    },
+    {
+      "page": "/student-dashboard/student",
+      "regex": "^/student\\-dashboard/student(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/student\\-dashboard/student(?:/)?$"
+    },
+    {
+      "page": "/student-dashboard/topic-questions",
+      "regex": "^/student\\-dashboard/topic\\-questions(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/student\\-dashboard/topic\\-questions(?:/)?$"
+    },
+    {
+      "page": "/student-dashboard/upgrade-packages",
+      "regex": "^/student\\-dashboard/upgrade\\-packages(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/student\\-dashboard/upgrade\\-packages(?:/)?$"
+    },
+    {
+      "page": "/support",
+      "regex": "^/support(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/support(?:/)?$"
+    },
+    {
+      "page": "/teacher-dashboard/inquiries",
+      "regex": "^/teacher\\-dashboard/inquiries(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/teacher\\-dashboard/inquiries(?:/)?$"
+    },
+    {
+      "page": "/teacher-dashboard/reports",
+      "regex": "^/teacher\\-dashboard/reports(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/teacher\\-dashboard/reports(?:/)?$"
+    },
+    {
+      "page": "/teacher-dashboard/student-exams",
+      "regex": "^/teacher\\-dashboard/student\\-exams(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/teacher\\-dashboard/student\\-exams(?:/)?$"
+    },
+    {
+      "page": "/teacher-dashboard/students",
+      "regex": "^/teacher\\-dashboard/students(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/teacher\\-dashboard/students(?:/)?$"
+    },
+    {
+      "page": "/teacher-dashboard/teacher",
+      "regex": "^/teacher\\-dashboard/teacher(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/teacher\\-dashboard/teacher(?:/)?$"
+    }
+  ],
+  "dataRoutes": [],
+  "rsc": {
+    "header": "rsc",
+    "varyHeader": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
+    "prefetchHeader": "next-router-prefetch",
+    "didPostponeHeader": "x-nextjs-postponed",
+    "contentTypeHeader": "text/x-component",
+    "suffix": ".rsc",
+    "prefetchSuffix": ".prefetch.rsc",
+    "prefetchSegmentHeader": "next-router-segment-prefetch",
+    "prefetchSegmentSuffix": ".segment.rsc",
+    "prefetchSegmentDirSuffix": ".segments"
+  },
+  "rewriteHeaders": {
+    "pathHeader": "x-nextjs-rewritten-path",
+    "queryHeader": "x-nextjs-rewritten-query"
+  }
+}

@@ -1,0 +1,3 @@
+module.exports=[45619,a=>{"use strict";a.s(["default",()=>e]);var b=a.i(87924),c=a.i(72131),d=a.i(50944);function e(){let a=(0,d.useRouter)();return(0,c.useEffect)(()=>{a.push("/student-dashboard/student")},[a]),(0,b.jsx)("div",{className:"min-h-screen bg-[#F5F3F0] flex items-center justify-center",children:(0,b.jsxs)("div",{className:"text-center",children:[(0,b.jsx)("div",{className:"animate-spin rounded-full h-12 w-12 border-b-2 border-[#6B2D5C] mx-auto mb-4"}),(0,b.jsx)("p",{className:"text-[#6B6B6B]",children:"Redirecting to dashboard..."})]})})}}];
+
+//# sourceMappingURL=src_app_student-dashboard_page_tsx_acc7c5a0._.js.map

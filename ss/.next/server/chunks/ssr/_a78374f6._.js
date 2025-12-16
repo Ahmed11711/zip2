@@ -1,0 +1,3 @@
+module.exports=[87924,(a,b,c)=>{"use strict";b.exports=a.r(42602).vendored["react-ssr"].ReactJsxRuntime},23158,a=>{"use strict";a.s(["RegisterProvider",()=>e,"useRegister",()=>f]);var b=a.i(87924),c=a.i(72131);let d=(0,c.createContext)(void 0);function e({children:a}){let[e,f]=(0,c.useState)({});return(0,b.jsx)(d.Provider,{value:{data:e,setData:a=>{f(b=>({...b,...a}))}},children:a})}function f(){let a=(0,c.useContext)(d);if(!a)throw Error("useRegister must be used within RegisterProvider");return a}},96037,a=>{"use strict";a.s(["default",()=>d]);var b=a.i(87924),c=a.i(23158);function d({children:a}){return(0,b.jsx)(c.RegisterProvider,{children:a})}}];
+
+//# sourceMappingURL=_a78374f6._.js.map
